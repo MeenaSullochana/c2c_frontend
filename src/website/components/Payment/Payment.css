@@ -1,0 +1,159 @@
+.payment__layout {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 32px;
+  align-items: start;
+}
+
+.payment__form {
+  display: grid;
+  gap: 18px;
+  padding: 36px;
+  border-radius: var(--radius-lg);
+  border-top: 5px solid var(--primary-red);
+  background: var(--white);
+  box-shadow: var(--shadow);
+}
+
+.payment__form h3 {
+  font-size: 21px;
+  color: var(--primary-blue);
+}
+
+.input-icon {
+  position: relative;
+}
+
+.input-icon svg {
+  position: absolute;
+  top: 50%;
+  left: 14px;
+  transform: translateY(-50%);
+  color: var(--text-muted);
+}
+
+.input-icon .form-control {
+  padding-left: 36px;
+}
+
+.payment__secure {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.payment__secure svg {
+  color: var(--success);
+}
+
+.payment__side {
+  display: grid;
+  gap: 24px;
+}
+
+.payment__qr {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  padding: 28px;
+  border-radius: var(--radius-lg);
+  background: linear-gradient(150deg, var(--primary-blue), var(--dark-blue));
+  color: var(--white);
+}
+
+.payment__qr-code {
+  flex-shrink: 0;
+  width: 150px;
+  padding: 8px;
+  border-radius: var(--radius);
+  background: var(--white);
+}
+
+.payment__qr h3 {
+  margin-bottom: 6px;
+  font-size: 20px;
+  color: var(--white);
+}
+
+.payment__qr p {
+  margin-bottom: 14px;
+  font-size: 14px;
+  color: rgba(255, 255, 255, 0.8);
+}
+
+.payment__upi {
+  display: inline-block;
+  padding: 8px 14px;
+  border-radius: var(--radius-sm);
+  background: var(--primary-red);
+  font-size: 14px;
+}
+
+.payment__methods {
+  padding: 28px;
+  border-radius: var(--radius-lg);
+  background: var(--white);
+  box-shadow: var(--shadow-sm);
+}
+
+.payment__methods h3 {
+  margin-bottom: 18px;
+  font-size: 18px;
+}
+
+.payment__methods ul {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+}
+
+.payment__methods li {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 14px 6px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  font-size: 12px;
+  font-weight: 600;
+  text-align: center;
+  transition: all var(--transition);
+}
+
+.payment__methods li svg {
+  font-size: 26px;
+  color: var(--primary-blue);
+}
+
+.payment__methods li:hover {
+  border-color: var(--primary-red);
+  transform: translateY(-3px);
+  box-shadow: var(--shadow-sm);
+}
+
+@media (max-width: 960px) {
+  .payment__layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 540px) {
+  .payment__form,
+  .payment__qr,
+  .payment__methods {
+    padding: 24px 18px;
+  }
+
+  .payment__qr {
+    flex-direction: column;
+    text-align: center;
+  }
+
+  .payment__methods ul {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}

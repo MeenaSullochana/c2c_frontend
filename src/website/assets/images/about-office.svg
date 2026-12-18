@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 400" role="img" aria-label="MoneyZone corporate office">
+  <rect width="480" height="400" rx="24" fill="#EAF0FB"/>
+  <circle cx="390" cy="80" r="40" fill="#E31E24" opacity="0.15"/>
+  <circle cx="80" cy="320" r="60" fill="#0B3D91" opacity="0.08"/>
+  <rect x="140" y="70" width="200" height="290" rx="8" fill="#0B3D91"/>
+  <rect x="140" y="70" width="200" height="34" rx="8" fill="#062a66"/>
+  <text x="178" y="93" font-family="Poppins, Arial" font-size="16" font-weight="700" fill="#fff">Money<tspan fill="#ff4d52">Zone</tspan></text>
+  <g fill="#c9d6ef">
+    <rect x="162" y="124" width="34" height="26" rx="3"/><rect x="223" y="124" width="34" height="26" rx="3"/><rect x="284" y="124" width="34" height="26" rx="3"/>
+    <rect x="162" y="168" width="34" height="26" rx="3"/><rect x="223" y="168" width="34" height="26" rx="3"/><rect x="284" y="168" width="34" height="26" rx="3"/>
+    <rect x="162" y="212" width="34" height="26" rx="3"/><rect x="223" y="212" width="34" height="26" rx="3"/><rect x="284" y="212" width="34" height="26" rx="3"/>
+    <rect x="162" y="256" width="34" height="26" rx="3"/><rect x="284" y="256" width="34" height="26" rx="3"/>
+  </g>
+  <rect x="216" y="300" width="48" height="60" rx="4" fill="#E31E24"/>
+  <rect x="60" y="200" width="80" height="160" rx="6" fill="#8fa9d9"/>
+  <rect x="340" y="170" width="90" height="190" rx="6" fill="#8fa9d9"/>
+  <g fill="#fff" opacity="0.7">
+    <rect x="74" y="220" width="20" height="16"/><rect x="106" y="220" width="20" height="16"/>
+    <rect x="74" y="250" width="20" height="16"/><rect x="106" y="250" width="20" height="16"/>
+    <rect x="356" y="190" width="22" height="16"/><rect x="392" y="190" width="22" height="16"/>
+    <rect x="356" y="220" width="22" height="16"/><rect x="392" y="220" width="22" height="16"/>
+    <rect x="356" y="250" width="22" height="16"/><rect x="392" y="250" width="22" height="16"/>
+  </g>
+  <rect x="30" y="358" width="420" height="10" rx="5" fill="#0B3D91" opacity="0.2"/>
+</svg>

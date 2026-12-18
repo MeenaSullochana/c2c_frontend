@@ -1,0 +1,61 @@
+.loan-ticker {
+  overflow: hidden;
+  background: var(--primary-red);
+  color: var(--white);
+  padding: 14px 0;
+}
+
+.loan-ticker__track {
+  display: flex;
+  gap: 48px;
+  width: max-content;
+  animation: loan-ticker 30s linear infinite;
+}
+
+.loan-ticker:hover .loan-ticker__track {
+  animation-play-state: paused;
+}
+
+.loan-ticker__item {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  white-space: nowrap;
+  font-size: 15px;
+}
+
+.loan-ticker__item strong {
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.loan-ticker__icon {
+  font-size: 18px;
+}
+
+.loan-ticker__short {
+  opacity: 0.9;
+}
+
+@keyframes loan-ticker {
+  to {
+    transform: translateX(calc(-50% - 24px));
+  }
+}
+
+@media (max-width: 576px) {
+  .loan-ticker {
+    padding: 10px 0;
+  }
+
+  .loan-ticker__item {
+    font-size: 13px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .loan-ticker__track {
+    animation: none;
+  }
+}

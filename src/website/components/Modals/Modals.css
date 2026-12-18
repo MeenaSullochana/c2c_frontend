@@ -1,0 +1,247 @@
+.secure-note {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--text-muted);
+  text-align: center;
+}
+
+.link {
+  color: var(--primary-blue);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.link:hover {
+  color: var(--primary-red);
+}
+
+/* Track application */
+.track-result {
+  margin-top: 22px;
+  padding: 18px;
+  border-radius: var(--radius);
+  background: var(--light-bg);
+}
+
+.track-result__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.track-result__label {
+  display: block;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.status-pill {
+  padding: 6px 14px;
+  border-radius: 50px;
+  background: rgba(230, 161, 0, 0.15);
+  color: #a87500;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.track-steps {
+  list-style: none;
+  display: grid;
+  gap: 12px;
+}
+
+.track-step {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 14px;
+  color: var(--text-muted);
+}
+
+.track-step:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  left: 13px;
+  top: 28px;
+  width: 2px;
+  height: 12px;
+  background: var(--border);
+}
+
+.track-step__dot {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--white);
+  border: 2px solid var(--border);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.track-step.done {
+  color: var(--text-dark);
+}
+
+.track-step.done .track-step__dot {
+  background: var(--success);
+  border-color: var(--success);
+  color: var(--white);
+}
+
+.track-step.current {
+  color: var(--primary-blue);
+  font-weight: 700;
+}
+
+.track-step.current .track-step__dot {
+  border-color: var(--primary-blue);
+  color: var(--primary-blue);
+  box-shadow: 0 0 0 4px rgba(11, 61, 145, 0.12);
+}
+
+.track-result__note {
+  margin-top: 14px;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+/* CIBIL */
+.cibil-result {
+  display: grid;
+  gap: 16px;
+  text-align: center;
+}
+
+.cibil-result__greet {
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.gauge {
+  position: relative;
+  width: 240px;
+  margin: 0 auto;
+}
+
+.gauge__value {
+  transition: stroke-dashoffset 1.4s ease;
+  animation: gauge-fill 1.4s ease;
+}
+
+.gauge__label {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.gauge__label strong {
+  font-family: var(--font-heading);
+  font-size: 44px;
+  line-height: 1;
+  color: var(--primary-blue);
+}
+
+.gauge__label span {
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.gauge__range {
+  display: flex;
+  justify-content: space-between;
+  padding: 0 14px;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.cibil-result__text {
+  font-size: 14px;
+  color: var(--text-muted);
+}
+
+.cibil-result__actions {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+@keyframes gauge-fill {
+  from {
+    stroke-dashoffset: 251.3;
+  }
+}
+
+/* Login */
+.password-field {
+  position: relative;
+}
+
+.password-field .form-control {
+  padding-right: 44px;
+}
+
+.password-field__toggle {
+  position: absolute;
+  top: 50%;
+  right: 12px;
+  transform: translateY(-50%);
+  color: var(--text-muted);
+}
+
+.login-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+/* Payment success */
+.payment-success {
+  display: grid;
+  gap: 16px;
+  text-align: center;
+}
+
+.payment-success__icon {
+  margin: 0 auto;
+  font-size: 64px;
+  color: var(--success);
+  animation: modal-pop 0.5s ease;
+}
+
+.payment-success__details {
+  display: grid;
+  gap: 8px;
+  padding: 14px 16px;
+  border-radius: var(--radius-sm);
+  background: var(--light-bg);
+  text-align: left;
+  font-size: 14px;
+}
+
+.payment-success__details div {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.payment-success__details dt {
+  color: var(--text-muted);
+}
+
+.payment-success__details dd {
+  font-weight: 600;
+}

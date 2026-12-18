@@ -71,6 +71,7 @@ export function LoginPage() {
                   email: values.email,
                   password: values.password,
                   tenantSlug: values.tenantSlug || undefined,
+                  client: 'admin',
                 });
                 navigate('/admin');
               } catch (err) {
@@ -106,10 +107,13 @@ export function LoginPage() {
             </Link>
           </p>
           <p className="mt-4 rounded-2xl border border-slate-100 bg-slate-50/80 px-3.5 py-3 text-left text-[11px] leading-relaxed text-slate-500">
-            Demo · password <span className="font-semibold text-slate-700">Password123!</span> · slug{' '}
+            Admin panel · Superadmin only · password{' '}
+            <span className="font-semibold text-slate-700">Password123!</span> · slug{' '}
             <span className="font-semibold text-slate-700">acme-hr</span>
             <br />
-            owner@acme.test · vadapalani.sales@acme.test · vadapalani.accounts@acme.test
+            owner@acme.test
+            <br />
+            Field roles use the mobile app login (<span className="font-semibold text-slate-700">client: app</span>).
           </p>
         </div>
       </section>

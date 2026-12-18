@@ -1,0 +1,129 @@
+.topbar {
+  background: var(--dark-blue);
+  color: var(--white);
+  font-size: 13px;
+}
+
+.topbar__inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 42px;
+}
+
+.topbar__socials {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.topbar__socials a {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.1);
+  color: var(--white);
+  font-size: 13px;
+  transition: all var(--transition);
+}
+
+.topbar__socials a:hover {
+  background: var(--primary-red);
+  transform: translateY(-2px);
+}
+
+.topbar__links {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 22px;
+  margin-left: auto;
+}
+
+.topbar__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 4px 0;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--white);
+  transition: opacity var(--transition);
+}
+
+.topbar__link svg {
+  color: var(--white);
+  font-size: 14px;
+}
+
+.topbar__link:hover {
+  opacity: 0.85;
+}
+
+.topbar__divider {
+  width: 1px;
+  height: 16px;
+  background: rgba(255, 255, 255, 0.25);
+}
+
+.topbar__cibil {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 14px;
+  border-radius: 50px;
+  background: var(--primary-red);
+  color: var(--white);
+  font-size: 13px;
+  font-weight: 600;
+  transition: background var(--transition), transform var(--transition);
+}
+
+.topbar__cibil em {
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: var(--white);
+  color: var(--primary-red);
+  font-size: 10px;
+  font-style: normal;
+  font-weight: 800;
+}
+
+.topbar__cibil:hover {
+  background: var(--dark-red);
+  transform: translateY(-1px);
+}
+
+@media (max-width: 768px) {
+  .topbar__links {
+    gap: 4px 16px;
+  }
+
+  .topbar__link span,
+  .topbar__divider {
+    display: none;
+  }
+
+  .topbar__link svg {
+    font-size: 15px;
+  }
+}
+
+@media (max-width: 1100px) {
+  .topbar__socials {
+    display: none;
+  }
+
+  .topbar__links {
+    margin-left: 0;
+  }
+}
+
+@media (max-width: 400px) {
+  .topbar__cibil span {
+    display: none;
+  }
+}

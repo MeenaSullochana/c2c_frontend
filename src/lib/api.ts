@@ -129,10 +129,11 @@ export async function login(input: {
   email: string;
   password: string;
   tenantSlug?: string;
+  client?: 'admin' | 'app';
 }): Promise<AuthResponse> {
   const result = await request<AuthResponse>(API_ROUTES.AUTH_LOGIN, {
     method: 'POST',
-    body: JSON.stringify(input),
+    body: JSON.stringify({ ...input, client: input.client ?? 'admin' }),
   }, false);
   setTokens(result.tokens.accessToken, result.tokens.refreshToken);
   return result;

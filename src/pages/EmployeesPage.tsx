@@ -37,6 +37,7 @@ export function EmployeesPage() {
   const [cityId, setCityId] = useState('');
   const [branchId, setBranchId] = useState(params.get('branchId') ?? '');
   const [roleId, setRoleId] = useState('');
+  const [employmentType, setEmploymentType] = useState<'INTERNAL' | 'CONTRACT'>('INTERNAL');
   const [photoUrl, setPhotoUrl] = useState('');
   const [error, setError] = useState<string | null>(null);
 
@@ -62,7 +63,7 @@ export function EmployeesPage() {
   const canDeactivate = user?.permissions.includes(PERMISSIONS.HRM_EMPLOYEE_DEACTIVATE) ?? false;
 
   const selectedRole = (roles.data ?? []).find((item) => item.id === roleId);
-  const orgRole = selectedRole?.orgRole ?? 'EXECUTIVE';
+  const orgRole = selectedRole?.orgRole ?? 'ACQUISITION_MANAGER';
   const country = tree.data?.find((item) => item.id === countryId);
   const state = country?.states.find((item) => item.id === stateId);
   const city = state?.cities.find((item) => item.id === cityId);
@@ -71,10 +72,10 @@ export function EmployeesPage() {
     [employees.data, branchId],
   );
   const managers = branchEmployees.filter((item) =>
-    ['BRANCH_HEAD', 'MANAGER', 'LOCATION_HEAD', 'HEAD'].includes(item.orgRole),
+    ['BUSINESS_HEAD', 'REGIONAL_HEAD', 'AREA_HEAD', 'BRANCH_MANAGER'].includes(item.orgRole),
   );
   const supervisors = branchEmployees.filter((item) =>
-    ['SALES_MANAGER', 'SUPERVISOR', 'COORDINATOR_HEAD', 'BRANCH_HEAD', 'MANAGER'].includes(item.orgRole),
+    ['SALES_MANAGER', 'BRANCH_MANAGER'].includes(item.orgRole),
   );
 
   const refresh = () => {
@@ -153,7 +154,6 @@ export function EmployeesPage() {
               setError(null);
               createMutation.mutate(
                 {
-                  employeeCode: String(form.get('employeeCode')),
                   firstName: String(form.get('firstName')),
                   lastName: String(form.get('lastName')),
                   email: String(form.get('email')),
@@ -168,6 +168,7 @@ export function EmployeesPage() {
                   designationId: String(form.get('designationId')),
                   roleId: roleId || undefined,
                   orgRole,
+                  employmentType: orgRole === 'ACQUISITION_MANAGER' ? employmentType : 'INTERNAL',
                   managerId: String(form.get('managerId') || '') || null,
                   supervisorId: String(form.get('supervisorId') || '') || null,
                   joiningDate: String(form.get('joiningDate')),
@@ -177,6 +178,7 @@ export function EmployeesPage() {
                   onSuccess: () => {
                     formEl.reset();
                     setRoleId('');
+                    setEmploymentType('INTERNAL');
                     setPhotoUrl('');
                   },
                 },
@@ -219,7 +221,15 @@ export function EmployeesPage() {
                 <option key={item.id} value={item.id}>{item.name}</option>
               ))}
             </select>
-            <select className={fieldClass} value={roleId} onChange={(event) => setRoleId(event.target.value)} required>
+            <select
+              className={fieldClass}
+              value={roleId}
+              onChange={(event) => {
+                setRoleId(event.target.value);
+                setEmploymentType('INTERNAL');
+              }}
+              required
+            >
               <option value="">Role</option>
               {(roles.data ?? []).map((item) => (
                 <option key={item.id} value={item.id}>
@@ -227,7 +237,21 @@ export function EmployeesPage() {
                 </option>
               ))}
             </select>
-            <input name="employeeCode" placeholder="EMP-001" className={fieldClass} required />
+            {orgRole === 'ACQUISITION_MANAGER' ? (
+              <select
+                className={fieldClass}
+                value={employmentType}
+                onChange={(event) => setEmploymentType(event.target.value as 'INTERNAL' | 'CONTRACT')}
+                required
+              >
+                <option value="INTERNAL">Internal (code MZ-…)</option>
+                <option value="CONTRACT">Contract (code MC-…)</option>
+              </select>
+            ) : (
+              <p className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-500">
+                Employee code auto: <span className="font-semibold text-slate-700">MZ-0001</span>
+              </p>
+            )}
             <input name="firstName" placeholder="First name" className={fieldClass} required />
             <input name="lastName" placeholder="Last name" className={fieldClass} required />
             <input name="email" type="email" placeholder="Email" className={fieldClass} required />
@@ -260,21 +284,17 @@ export function EmployeesPage() {
                 <option key={item.id} value={item.id}>{item.name}</option>
               ))}
             </select>
-            {orgRole !== 'BRANCH_HEAD' && orgRole !== 'MANAGER' && orgRole !== 'HEAD' && orgRole !== 'REGIONAL_HEAD' && orgRole !== 'LOCATION_HEAD' ? (
-              <select
-                name="managerId"
-                className={fieldClass}
-                required={orgRole === 'SALES_MANAGER' || orgRole === 'SUPERVISOR'}
-              >
-                <option value="">Manager</option>
+            {orgRole === 'SALES_MANAGER' ? (
+              <select name="managerId" className={fieldClass} required>
+                <option value="">Branch / Area Manager</option>
                 {managers.map((item) => (
                   <option key={item.id} value={item.id}>{item.firstName} {item.lastName}</option>
                 ))}
               </select>
             ) : null}
-            {orgRole === 'EXECUTIVE' || orgRole === 'STAFF' || orgRole === 'COORDINATOR' ? (
+            {orgRole === 'ACQUISITION_MANAGER' ? (
               <select name="supervisorId" className={fieldClass} required>
-                <option value="">Supervisor</option>
+                <option value="">Sales Manager</option>
                 {supervisors.map((item) => (
                   <option key={item.id} value={item.id}>{item.firstName} {item.lastName}</option>
                 ))}
@@ -287,7 +307,8 @@ export function EmployeesPage() {
           </form>
           {selectedRole ? (
             <p className="mt-3 text-xs text-slate-500">
-              Role {selectedRole.name} maps to {selectedRole.orgRole}.
+              Role {selectedRole.name} → {selectedRole.orgRole}. Code prefix:{' '}
+              {orgRole === 'ACQUISITION_MANAGER' && employmentType === 'CONTRACT' ? 'MC' : 'MZ'} (auto).
             </p>
           ) : null}
         </section>
@@ -301,6 +322,7 @@ export function EmployeesPage() {
               <th>Name</th>
               <th>Branch</th>
               <th>Role</th>
+              <th>Type</th>
               <th>WFH</th>
               <th>Reports</th>
               <th>Status</th>
@@ -325,6 +347,7 @@ export function EmployeesPage() {
                 </td>
                 <td>{item.branch?.name}</td>
                 <td>{item.role?.name || item.orgRole}</td>
+                <td>{item.employmentType === 'CONTRACT' ? 'Contract' : 'Internal'}</td>
                 <td>{item.workFromHome ? 'Yes' : 'No'}</td>
                 <td>{item.supervisor?.name || item.manager?.name || '—'}</td>
                 <td>{item.status}</td>

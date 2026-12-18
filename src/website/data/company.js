@@ -1,0 +1,26 @@
+export const company = {
+  name: 'MoneyZone Financial Services',
+  shortName: 'MoneyZone',
+  tagline: 'Your Trusted Partner for Every Financial Need',
+  email: 'customerservice@moneyzonefinance.com',
+  supportEmail: 'support@moneyzonefinance.com',
+  careersEmail: 'careers@moneyzonefinance.com',
+  careersLink: 'mailto:careers@moneyzonefinance.com?subject=Career%20Opportunity%20at%20MoneyZone',
+  phone: '+91 98765 43210',
+  phoneLink: '+919876543210',
+  tollFree: '1800 123 4567',
+  tollFreeLink: '18001234567',
+  whatsapp: '+91 98765 43210',
+  whatsappLink:
+    'https://wa.me/919876543210?text=Hi%20MoneyZone,%20I%20need%20loan%20assistance',
+  address: '2nd Floor, MoneyZone Tower, MG Road, Bengaluru, Karnataka 560001',
+  workingHours: 'Mon - Sat: 9:30 AM - 6:30 PM',
+  upiId: 'moneyzone@upi',
+  socials: {
+    facebook: '#',
+    instagram: '#',
+    linkedin: '#',
+    x: '#',
+    youtube: '#',
+  },
+}

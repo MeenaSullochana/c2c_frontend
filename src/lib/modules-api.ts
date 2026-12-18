@@ -43,6 +43,7 @@ export type Employee = {
   email: string;
   phone: string;
   orgRole: string;
+  employmentType?: 'INTERNAL' | 'CONTRACT' | string;
   status: string;
   joiningDate: string;
   dateOfBirth?: string | null;

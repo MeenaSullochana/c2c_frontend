@@ -1,0 +1,138 @@
+.reviews__viewport {
+  overflow: hidden;
+  margin: 0 -12px;
+  padding: 10px 0 20px;
+}
+
+.reviews__track {
+  display: flex;
+  transition: transform 0.6s ease;
+}
+
+.reviews__slide {
+  flex: 0 0 calc(100% / var(--per-view));
+  padding: 0 12px;
+}
+
+.review-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: 30px;
+  border-radius: var(--radius-lg);
+  border-bottom: 4px solid var(--primary-blue);
+  background: var(--white);
+  box-shadow: var(--shadow-sm);
+  transition: border-color var(--transition), box-shadow var(--transition);
+}
+
+.review-card:hover {
+  border-color: var(--primary-red);
+  box-shadow: var(--shadow);
+}
+
+.review-card__quote {
+  position: absolute;
+  top: 24px;
+  right: 26px;
+  font-size: 40px;
+  color: var(--light-blue);
+}
+
+.review-card__stars {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 16px;
+  color: #d5dcea;
+}
+
+.review-card__stars .filled {
+  color: #f5b301;
+}
+
+.review-card__text {
+  flex: 1;
+  margin-bottom: 22px;
+  font-size: 14px;
+  line-height: 22px;
+  color: var(--text-muted);
+}
+
+.review-card__author {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.review-card__avatar {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--primary-red), var(--dark-red));
+  color: var(--white);
+  font-family: var(--font-heading);
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.review-card__author h3 {
+  font-size: 16px;
+}
+
+.review-card__author div span {
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.review-card__author em {
+  font-style: normal;
+  font-weight: 600;
+  color: var(--primary-blue);
+}
+
+.reviews__controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  margin-top: 10px;
+}
+
+.reviews__arrow {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  border: 2px solid var(--primary-blue);
+  color: var(--primary-blue);
+  transition: all var(--transition);
+}
+
+.reviews__arrow:hover {
+  background: var(--primary-red);
+  border-color: var(--primary-red);
+  color: var(--white);
+}
+
+.reviews__dots {
+  display: flex;
+  gap: 8px;
+}
+
+.reviews__dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50px;
+  background: #c9d6ef;
+  transition: all var(--transition);
+}
+
+.reviews__dot.active {
+  width: 28px;
+  background: var(--primary-red);
+}

@@ -7,7 +7,6 @@ import { I18N_KEYS } from './shared';
 import { AttendancePage } from './pages/AttendancePage';
 import { DashboardPage } from './pages/DashboardPage';
 import { EmployeesPage } from './pages/EmployeesPage';
-import { HomePage } from './pages/HomePage';
 import { LeadDetailPage } from './pages/LeadDetailPage';
 import { LeadImportPage } from './pages/LeadImportPage';
 import { LeadsPage } from './pages/LeadsPage';
@@ -28,6 +27,9 @@ import { RolesPage } from './pages/RolesPage';
 import { SettingsPage } from './pages/SettingsPage';
 import { WorkInfoPage } from './pages/WorkInfoPage';
 import { WorkInfoDetailPage } from './pages/WorkInfoDetailPage';
+import { WebsiteShell } from './website/WebsiteShell';
+import WebsiteHome from './website/pages/Home';
+import WebsiteLoanDetails from './website/pages/LoanDetails';
 
 const queryClient = new QueryClient();
 
@@ -37,7 +39,13 @@ export function App() {
       <AuthProvider>
         <BrowserRouter>
           <Routes>
-            <Route path="/" element={<HomePage />} />
+            {/* Public MoneyZone website */}
+            <Route element={<WebsiteShell />}>
+              <Route path="/" element={<WebsiteHome />} />
+              <Route path="/loan/:loanId" element={<WebsiteLoanDetails />} />
+            </Route>
+
+            {/* Admin / staff auth */}
             <Route path="/login" element={<LoginPage />} />
             <Route path="/register" element={<RegisterPage />} />
             <Route

@@ -1,0 +1,127 @@
+.faq__layout {
+  display: grid;
+  grid-template-columns: 1fr 320px;
+  gap: 30px;
+  align-items: start;
+}
+
+.faq__list {
+  display: grid;
+  gap: 14px;
+}
+
+.faq__item {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--white);
+  transition: border-color var(--transition), box-shadow var(--transition);
+}
+
+.faq__item.open {
+  border-color: var(--primary-blue);
+  box-shadow: var(--shadow);
+}
+
+.faq__question {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  width: 100%;
+  padding: 18px 22px;
+  font-family: var(--font-heading);
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--text-dark);
+  text-align: left;
+}
+
+.faq__item.open .faq__question {
+  color: var(--primary-blue);
+}
+
+.faq__icon {
+  flex-shrink: 0;
+  width: 30px;
+  height: 30px;
+  padding: 8px;
+  border-radius: 50%;
+  background: var(--light-blue);
+  color: var(--primary-blue);
+  transition: transform var(--transition), background var(--transition), color var(--transition);
+}
+
+.faq__item.open .faq__icon {
+  transform: rotate(45deg);
+  background: var(--primary-red);
+  color: var(--white);
+}
+
+.faq__answer {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.35s ease;
+}
+
+.faq__answer > div {
+  overflow: hidden;
+}
+
+.faq__item.open .faq__answer {
+  grid-template-rows: 1fr;
+}
+
+.faq__answer p {
+  padding: 0 22px 20px;
+  font-size: 15px;
+  color: var(--text-muted);
+}
+
+.faq__help {
+  position: sticky;
+  top: calc(var(--header-height) + 20px);
+  display: grid;
+  gap: 12px;
+  padding: 28px 24px;
+  border-radius: var(--radius);
+  background: linear-gradient(135deg, var(--primary-blue) 0%, var(--dark-blue) 100%);
+  border-bottom: 4px solid var(--primary-red);
+  color: var(--white);
+}
+
+.faq__help h3 {
+  font-size: 20px;
+  color: var(--white);
+}
+
+.faq__help p {
+  margin-bottom: 6px;
+  font-size: 14px;
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.faq__help .btn--outline-blue {
+  border-color: var(--white);
+  background: var(--white);
+}
+
+@media (max-width: 900px) {
+  .faq__layout {
+    grid-template-columns: 1fr;
+  }
+
+  .faq__help {
+    position: static;
+  }
+}
+
+@media (max-width: 480px) {
+  .faq__question {
+    padding: 16px;
+    font-size: 15px;
+  }
+
+  .faq__answer p {
+    padding: 0 16px 16px;
+  }
+}

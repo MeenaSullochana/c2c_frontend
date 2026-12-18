@@ -5,7 +5,12 @@ import { getAccessToken } from './auth-storage';
 type AuthContextValue = {
   user: PublicUser | null;
   loading: boolean;
-  signIn: (input: { email: string; password: string; tenantSlug?: string }) => Promise<void>;
+  signIn: (input: {
+    email: string;
+    password: string;
+    tenantSlug?: string;
+    client?: 'admin' | 'app';
+  }) => Promise<void>;
   signUp: (input: {
     tenantName: string;
     email: string;

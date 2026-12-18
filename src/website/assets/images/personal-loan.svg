@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="Personal loan">
+  <circle cx="60" cy="60" r="56" fill="#EAF0FB"/>
+  <circle cx="52" cy="44" r="16" fill="#0B3D91"/>
+  <path d="M22 92c2-18 14-28 30-28s28 10 30 28z" fill="#0B3D91"/>
+  <circle cx="86" cy="78" r="18" fill="#E31E24"/>
+  <text x="79" y="85" font-family="Poppins, Arial" font-size="18" font-weight="700" fill="#fff">&#8377;</text>
+</svg>

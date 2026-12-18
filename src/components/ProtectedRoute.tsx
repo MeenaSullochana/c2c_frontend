@@ -1,4 +1,4 @@
-import { I18N_KEYS } from '../shared';
+import { I18N_KEYS, canAccessAdminPanel } from '../shared';
 import { Navigate } from 'react-router-dom';
 import { useAuth } from '../lib/auth';
 import { t } from '../lib/i18n';
@@ -17,6 +17,10 @@ export function ProtectedRoute({ children }: { children: ReactNode }) {
 
   if (!user) {
     return <Navigate to="/login" replace />;
+  }
+
+  if (!canAccessAdminPanel(user)) {
+    return <Navigate to="/login" replace state={{ reason: 'admin_only' }} />;
   }
 
   return children;

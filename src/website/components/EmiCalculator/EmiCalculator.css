@@ -1,0 +1,185 @@
+.emi__card {
+  display: grid;
+  grid-template-columns: 1.3fr 1fr;
+  overflow: hidden;
+  border-radius: var(--radius-lg);
+  background: var(--white);
+  box-shadow: var(--shadow);
+}
+
+.emi__inputs {
+  display: grid;
+  gap: 34px;
+  padding: 44px;
+}
+
+.emi-field__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.emi-field__head label {
+  font-weight: 600;
+}
+
+.emi-field__head output {
+  min-width: 130px;
+  padding: 8px 14px;
+  border-radius: var(--radius-sm);
+  background: var(--light-blue);
+  color: var(--primary-blue);
+  font-family: var(--font-heading);
+  font-weight: 700;
+  text-align: right;
+}
+
+.emi-field input[type='range'] {
+  width: 100%;
+  height: 8px;
+  border-radius: 8px;
+  background: linear-gradient(
+    to right,
+    var(--primary-red) 0%,
+    var(--primary-red) var(--progress),
+    var(--border) var(--progress),
+    var(--border) 100%
+  );
+  appearance: none;
+  cursor: pointer;
+}
+
+.emi-field input[type='range']::-webkit-slider-thumb {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 5px solid var(--white);
+  background: var(--primary-red);
+  box-shadow: 0 2px 10px rgba(227, 30, 36, 0.5);
+  appearance: none;
+  transition: transform 0.2s ease;
+}
+
+.emi-field input[type='range']::-webkit-slider-thumb:hover {
+  transform: scale(1.15);
+}
+
+.emi-field input[type='range']::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 5px solid var(--white);
+  background: var(--primary-red);
+  box-shadow: 0 2px 10px rgba(227, 30, 36, 0.5);
+}
+
+.emi-field__limits {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 8px;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.emi__result {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  padding: 40px;
+  background: linear-gradient(160deg, var(--primary-blue), var(--dark-blue));
+  color: var(--white);
+}
+
+.emi__chart {
+  position: relative;
+  width: 210px;
+  margin: 0 auto;
+}
+
+.emi__chart svg {
+  width: 100%;
+  overflow: visible;
+}
+
+.emi__chart-interest {
+  stroke: #ff4d52;
+}
+
+.emi__chart-principal {
+  stroke: var(--white);
+  transition: stroke-dasharray 0.5s ease;
+}
+
+.emi__chart-center {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.emi__chart-center span {
+  font-size: 13px;
+  color: rgba(255, 255, 255, 0.75);
+}
+
+.emi__chart-center strong {
+  font-family: var(--font-heading);
+  font-size: 22px;
+}
+
+.emi__legend {
+  display: grid;
+  gap: 12px;
+}
+
+.emi__legend li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 15px;
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.emi__legend strong {
+  margin-left: auto;
+  color: var(--white);
+}
+
+.emi__total {
+  padding-top: 12px;
+  border-top: 1px dashed rgba(255, 255, 255, 0.3);
+  font-weight: 600;
+}
+
+.emi__total strong {
+  font-size: 18px;
+}
+
+.dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+}
+
+.dot--blue {
+  background: var(--white);
+}
+
+.dot--red {
+  background: #ff4d52;
+}
+
+@media (max-width: 900px) {
+  .emi__card {
+    grid-template-columns: 1fr;
+  }
+
+  .emi__inputs,
+  .emi__result {
+    padding: 28px 22px;
+  }
+}

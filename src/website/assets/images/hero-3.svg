@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 440" role="img" aria-label="Business growth with business loan">
+  <circle cx="260" cy="220" r="190" fill="#ffffff" opacity="0.08"/>
+  <circle cx="260" cy="220" r="140" fill="#ffffff" opacity="0.08"/>
+  <!-- chart board -->
+  <rect x="90" y="80" width="340" height="250" rx="18" fill="#ffffff"/>
+  <rect x="90" y="80" width="340" height="40" rx="18" fill="#0B3D91"/>
+  <rect x="90" y="100" width="340" height="20" fill="#0B3D91"/>
+  <circle cx="114" cy="100" r="6" fill="#E31E24"/>
+  <circle cx="134" cy="100" r="6" fill="#fff"/>
+  <circle cx="154" cy="100" r="6" fill="#c9d6ef"/>
+  <path d="M120 300h280" stroke="#e3e8f2" stroke-width="3"/>
+  <path d="M120 250h280M120 200h280M120 150h280" stroke="#eef1f7" stroke-width="2"/>
+  <rect x="140" y="250" width="34" height="50" rx="5" fill="#c9d6ef"/>
+  <rect x="194" y="220" width="34" height="80" rx="5" fill="#8fa9d9"/>
+  <rect x="248" y="190" width="34" height="110" rx="5" fill="#0B3D91"/>
+  <rect x="302" y="165" width="34" height="135" rx="5" fill="#0B3D91"/>
+  <rect x="356" y="140" width="34" height="160" rx="5" fill="#E31E24"/>
+  <path d="M150 235l58-30 56-28 52-22 58-30" fill="none" stroke="#E31E24" stroke-width="5" stroke-linecap="round"/>
+  <path d="M362 112l26 9-14 22" fill="none" stroke="#E31E24" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- briefcase -->
+  <rect x="330" y="290" width="140" height="100" rx="14" fill="#E31E24"/>
+  <rect x="372" y="270" width="56" height="26" rx="8" fill="none" stroke="#b5161b" stroke-width="8"/>
+  <rect x="330" y="325" width="140" height="10" fill="#b5161b"/>
+  <rect x="388" y="318" width="24" height="24" rx="4" fill="#f6d55c"/>
+  <!-- coin -->
+  <circle cx="80" cy="340" r="34" fill="#f6d55c"/>
+  <circle cx="80" cy="340" r="24" fill="#e6bd34"/>
+  <text x="70" y="349" font-family="Poppins, Arial" font-size="24" font-weight="700" fill="#fff">&#8377;</text>
+  <circle cx="460" cy="70" r="9" fill="#E31E24"/>
+  <circle cx="50" cy="150" r="6" fill="#fff" opacity="0.6"/>
+</svg>

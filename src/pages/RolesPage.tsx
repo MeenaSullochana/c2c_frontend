@@ -19,7 +19,7 @@ import { t, translateMessage } from '../lib/i18n';
 import { createRole, fetchRoles } from '../lib/modules-api';
 
 const permissionOptions = Object.values(PERMISSIONS);
-const selectableRoles = ORG_ROLES.filter((role) => !['MANAGER', 'SUPERVISOR', 'STAFF'].includes(role));
+const selectableRoles = [...ORG_ROLES];
 const PAGE_SIZES = [6, 12, 24, 48] as const;
 
 type RoleRow = {
@@ -94,8 +94,8 @@ export function RolesPage() {
           <p className={pageEyebrowClass}>Access control</p>
           <h1 className={pageTitleClass}>{t(I18N_KEYS.NAV_ROLES)}</h1>
           <p className={pageLeadClass}>
-            Head → Regional → Location → Branch → Sales Manager → Executive / Accounts / Coordinator. Login data
-            follows each role&apos;s data scope.
+            Business Head → Regional Head → Area Head → Branch Manager → Sales Manager → Acquisition Manager.
+            Superadmin uses the admin panel; field roles use the app.
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
@@ -145,7 +145,7 @@ export function RolesPage() {
             }}
           >
             <input name="name" placeholder="TN Regional Head" className={fieldClass} required />
-            <select name="orgRole" className={fieldClass} required defaultValue="BRANCH_HEAD">
+            <select name="orgRole" className={fieldClass} required defaultValue="BRANCH_MANAGER">
               {selectableRoles.map((role) => (
                 <option key={role} value={role}>
                   {ORG_ROLE_LABELS[role]} · scope {ORG_ROLE_SCOPE[role]}

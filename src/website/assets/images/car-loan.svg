@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="Car loan">
+  <circle cx="60" cy="60" r="56" fill="#EAF0FB"/>
+  <path d="M20 78v-12l10-4 10-16h38l12 16 10 4v12z" fill="#E31E24"/>
+  <path d="M44 50h14v12H36zM62 50h14l8 12H62z" fill="#fff"/>
+  <circle cx="38" cy="80" r="10" fill="#0B3D91"/>
+  <circle cx="38" cy="80" r="4" fill="#fff"/>
+  <circle cx="84" cy="80" r="10" fill="#0B3D91"/>
+  <circle cx="84" cy="80" r="4" fill="#fff"/>
+</svg>

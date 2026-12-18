@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 440" role="img" aria-label="Instant personal loan approval on mobile">
+  <circle cx="270" cy="220" r="190" fill="#ffffff" opacity="0.08"/>
+  <circle cx="270" cy="220" r="140" fill="#ffffff" opacity="0.08"/>
+  <!-- phone -->
+  <rect x="190" y="50" width="170" height="330" rx="26" fill="#ffffff"/>
+  <rect x="202" y="78" width="146" height="278" rx="12" fill="#F4F7FC"/>
+  <rect x="250" y="60" width="50" height="8" rx="4" fill="#d5dcea"/>
+  <rect x="216" y="94" width="118" height="70" rx="10" fill="#0B3D91"/>
+  <text x="228" y="118" font-family="Inter, Arial" font-size="11" fill="#c9d6ef">Loan Approved</text>
+  <text x="228" y="146" font-family="Poppins, Arial" font-size="22" font-weight="700" fill="#fff">&#8377;5,00,000</text>
+  <rect x="216" y="178" width="118" height="12" rx="6" fill="#d5dcea"/>
+  <rect x="216" y="198" width="86" height="12" rx="6" fill="#d5dcea"/>
+  <rect x="216" y="226" width="118" height="44" rx="10" fill="#fff" stroke="#e3e8f2"/>
+  <circle cx="236" cy="248" r="10" fill="#E31E24"/>
+  <rect x="254" y="242" width="66" height="12" rx="6" fill="#d5dcea"/>
+  <rect x="216" y="280" width="118" height="44" rx="10" fill="#fff" stroke="#e3e8f2"/>
+  <circle cx="236" cy="302" r="10" fill="#0B3D91"/>
+  <rect x="254" y="296" width="66" height="12" rx="6" fill="#d5dcea"/>
+  <rect x="216" y="332" width="118" height="16" rx="8" fill="#E31E24"/>
+  <!-- approved badge -->
+  <circle cx="372" cy="110" r="44" fill="#E31E24"/>
+  <path d="M352 110l14 14 26-28" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- coins -->
+  <g>
+    <ellipse cx="120" cy="330" rx="46" ry="14" fill="#c9a227"/>
+    <rect x="74" y="300" width="92" height="30" fill="#e6bd34"/>
+    <ellipse cx="120" cy="300" rx="46" ry="14" fill="#f6d55c"/>
+    <rect x="74" y="270" width="92" height="30" fill="#e6bd34"/>
+    <ellipse cx="120" cy="270" rx="46" ry="14" fill="#f6d55c"/>
+    <text x="110" y="276" font-family="Poppins, Arial" font-size="18" font-weight="700" fill="#b8891b">&#8377;</text>
+  </g>
+  <!-- floating card -->
+  <g transform="rotate(-10 420 300)">
+    <rect x="360" y="260" width="130" height="80" rx="12" fill="#ffffff"/>
+    <rect x="360" y="280" width="130" height="16" fill="#0B3D91"/>
+    <rect x="374" y="310" width="60" height="8" rx="4" fill="#d5dcea"/>
+    <circle cx="464" cy="318" r="10" fill="#E31E24"/>
+  </g>
+  <circle cx="90" cy="120" r="10" fill="#E31E24"/>
+  <circle cx="450" cy="400" r="7" fill="#fff" opacity="0.6"/>
+  <circle cx="70" cy="200" r="5" fill="#fff" opacity="0.6"/>
+</svg>
