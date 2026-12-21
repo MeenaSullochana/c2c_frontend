@@ -4,8 +4,10 @@ import { Link } from 'react-router-dom';
 import { buttonClass, cardClass } from '../components/ui';
 import { completeReminder, fetchReminders } from '../lib/modules-api';
 import { t } from '../lib/i18n';
+import { useAppBase } from '../lib/paths';
 
 export function RemindersPage() {
+  const base = useAppBase();
   const queryClient = useQueryClient();
   const reminders = useQuery({ queryKey: ['lead-reminders'], queryFn: fetchReminders });
 
@@ -19,7 +21,7 @@ export function RemindersPage() {
         {(reminders.data ?? []).map((lead) => (
           <article key={lead.id} className={`${cardClass} flex flex-wrap items-center justify-between gap-4`}>
             <div>
-              <Link to={`/admin/leads/${lead.id}`} className="font-display text-2xl text-[#C62127]">
+              <Link to={`${base}/leads/${lead.id}`} className="font-display text-2xl text-[#C62127]">
                 {lead.name}
               </Link>
               <p className="mt-1 text-sm text-slate-500">

@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { buttonClass, cardClass, fieldClass, tableClass } from '../components/ui';
 import { ApiError } from '../lib/api';
+import { useAppBase } from '../lib/paths';
 import { useAuth } from '../lib/auth';
 import { t, translateMessage } from '../lib/i18n';
 import {
@@ -29,6 +30,7 @@ const statuses = [
 ];
 
 export function LeadsPage() {
+  const base = useAppBase();
   const { user } = useAuth();
   const queryClient = useQueryClient();
   const tree = useQuery({ queryKey: ['locations'], queryFn: fetchLocationTree });
@@ -264,7 +266,7 @@ export function LeadsPage() {
             {(leads.data ?? []).map((lead) => (
               <tr key={lead.id} className="border-t border-slate-200">
                 <td className="py-2">
-                  <Link to={`/admin/leads/${lead.id}`} className="text-[#0087C3]">
+                  <Link to={`${base}/leads/${lead.id}`} className="text-[#0087C3]">
                     {lead.name}
                   </Link>
                   <p className="text-xs text-slate-400">{lead.phone || '—'}</p>

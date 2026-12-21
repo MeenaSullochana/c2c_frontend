@@ -1002,3 +1002,32 @@ export function fetchCallReport(params: Record<string, string> = {}) {
   const query = new URLSearchParams(params).toString();
   return request<CallReport>(`${API_ROUTES.DIALER}/report${query ? `?${query}` : ''}`);
 }
+
+// ----------------------------------------------------- employee app
+export type AppBootstrap = {
+  user: { id: string; name: string };
+  employeeCode: string;
+  orgRole: string;
+  employmentType: string;
+  branch: { id?: string; name?: string } | null;
+  scope: string;
+  modules: string[];
+  permissions: string[];
+  capabilities: Record<string, boolean>;
+};
+
+export function fetchAppBootstrap() {
+  return request<AppBootstrap>(API_ROUTES.APP_BOOTSTRAP);
+}
+
+export function fetchReviewConfig() {
+  return request<{ googleReviewUrl: string }>(`${API_ROUTES.REVIEWS}/config`);
+}
+
+export function fetchMyReviews() {
+  return request<GoogleReview[]>(`${API_ROUTES.REVIEWS}/mine`);
+}
+
+export function submitReview(input: Record<string, unknown>) {
+  return request<GoogleReview>(API_ROUTES.REVIEWS, { method: 'POST', body: JSON.stringify(input) });
+}

@@ -7,6 +7,10 @@ import { I18N_KEYS, PERMISSIONS } from './shared';
 import { RequirePermission } from './components/RequirePermission';
 import { AccessPage } from './pages/AccessPage';
 import { AlertsPage } from './pages/AlertsPage';
+import { MobileShell } from './pages/mobile/MobileShell';
+import { MobileHomePage } from './pages/mobile/MobileHomePage';
+import { MobileLoginPage } from './pages/mobile/MobileLoginPage';
+import { MobileReviewPage } from './pages/mobile/MobileReviewPage';
 import { DialerPage } from './pages/DialerPage';
 import { LoanFormsPage } from './pages/LoanFormsPage';
 import { OfferLettersPage } from './pages/OfferLettersPage';
@@ -54,6 +58,21 @@ export function App() {
             </Route>
 
             {/* Admin / staff auth */}
+            {/* Employee mobile app (phone-sized, app login, module list from /api/app/bootstrap) */}
+            <Route path="/m/login" element={<MobileLoginPage />} />
+            <Route path="/m" element={<MobileShell />}>
+              <Route index element={<MobileHomePage />} />
+              <Route path="leads" element={<RequirePermission permission={PERMISSIONS.APP_MODULE_LEADS}><LeadsPage /></RequirePermission>} />
+              <Route path="leads/:id" element={<RequirePermission permission={PERMISSIONS.APP_MODULE_LEADS}><LeadDetailPage /></RequirePermission>} />
+              <Route path="reminders" element={<RequirePermission permission={PERMISSIONS.APP_MODULE_LEADS}><RemindersPage /></RequirePermission>} />
+              <Route path="dialer" element={<RequirePermission permission={PERMISSIONS.APP_MODULE_DIALER}><DialerPage /></RequirePermission>} />
+              <Route path="attendance" element={<RequirePermission permission={PERMISSIONS.APP_MODULE_ATTENDANCE}><AttendancePage /></RequirePermission>} />
+              <Route path="leaves" element={<RequirePermission permission={PERMISSIONS.APP_MODULE_HRM}><LeavesPage /></RequirePermission>} />
+              <Route path="loan-forms" element={<RequirePermission permission={PERMISSIONS.APP_MODULE_LOAN_FORM}><LoanFormsPage /></RequirePermission>} />
+              <Route path="company-categories" element={<RequirePermission permission={PERMISSIONS.APP_MODULE_COMPANY}><CompanyCategoriesPage /></RequirePermission>} />
+              <Route path="alerts" element={<RequirePermission permission={PERMISSIONS.APP_MODULE_ALERTS}><AlertsPage /></RequirePermission>} />
+              <Route path="review" element={<RequirePermission permission={PERMISSIONS.APP_MODULE_REVIEW}><MobileReviewPage /></RequirePermission>} />
+            </Route>
             <Route path="/login" element={<LoginPage />} />
             <Route path="/register" element={<RegisterPage />} />
             <Route

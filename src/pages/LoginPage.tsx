@@ -106,6 +106,12 @@ export function LoginPage() {
               {t(I18N_KEYS.AUTH_LOGIN)}
             </button>
           </form>
+          <p className="mt-4 text-center text-sm text-slate-500">
+            Employee?{' '}
+            <Link to="/m/login" className="font-semibold text-[#0087C3]">
+              Open the mobile app login
+            </Link>
+          </p>
           <p className="mt-6 text-center text-sm text-slate-500">
             {t(I18N_KEYS.AUTH_NO_ACCOUNT)}{' '}
             <Link className="font-semibold text-[#0087C3]" to="/register">
