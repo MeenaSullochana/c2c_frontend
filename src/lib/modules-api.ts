@@ -582,3 +582,187 @@ export function fetchBirthdaysToday() {
     }>;
   }>(API_ROUTES.WEBSITE_BIRTHDAYS);
 }
+
+// --- Company categories (Excel upload; the app reads the same endpoints) ---
+
+export type CompanyCategory = {
+  id: string;
+  bankName: string;
+  companyName: string;
+  companyCategory: string;
+  status: 'ACTIVE' | 'INACTIVE';
+  updatedAt: string | null;
+};
+
+export type CompanyListResponse = {
+  items: CompanyCategory[];
+  total: number;
+  page: number;
+  pageSize: number;
+};
+
+export type CompanyImportResult = {
+  received: number;
+  created: number;
+  updated: number;
+  unchanged: number;
+  duplicatesInFile: number;
+  errors: Array<{ row: number; message: string }>;
+  errorCount: number;
+};
+
+export function fetchCompanies(params: {
+  search?: string;
+  bank?: string;
+  category?: string;
+  page?: number;
+  pageSize?: number;
+}) {
+  const query = new URLSearchParams();
+  Object.entries(params).forEach(([key, value]) => {
+    if (value !== undefined && value !== '') query.set(key, String(value));
+  });
+  return request<CompanyListResponse>(`${API_ROUTES.COMPANY_CATEGORIES}?${query.toString()}`);
+}
+
+export function fetchCompanyMeta() {
+  return request<{ banks: string[]; categories: string[]; total: number }>(
+    `${API_ROUTES.COMPANY_CATEGORIES}/meta`,
+  );
+}
+
+export function createCompany(input: { bankName: string; companyName: string; companyCategory: string }) {
+  return request<CompanyCategory>(API_ROUTES.COMPANY_CATEGORIES, {
+    method: 'POST',
+    body: JSON.stringify(input),
+  });
+}
+
+export function updateCompany(
+  id: string,
+  input: Partial<{ bankName: string; companyName: string; companyCategory: string; status: string }>,
+) {
+  return request<CompanyCategory>(`${API_ROUTES.COMPANY_CATEGORIES}/${id}`, {
+    method: 'PATCH',
+    body: JSON.stringify(input),
+  });
+}
+
+export function deleteCompany(id: string) {
+  return request(`${API_ROUTES.COMPANY_CATEGORIES}/${id}`, { method: 'DELETE' });
+}
+
+export function importCompanies(rows: Array<Record<string, unknown>>) {
+  return request<CompanyImportResult>(`${API_ROUTES.COMPANY_CATEGORIES}/import`, {
+    method: 'POST',
+    body: JSON.stringify({ rows }),
+  });
+}
+
+// --- Google reviews (submitted in the app, approved here, shown on the website) ---
+
+export type GoogleReview = {
+  id: string;
+  reviewerName: string;
+  rating: number;
+  comment: string;
+  city: string;
+  loanType: string;
+  reviewUrl: string;
+  source: 'APP' | 'ADMIN';
+  status: 'PENDING' | 'APPROVED' | 'REJECTED';
+  submittedByName: string;
+  createdAt: string | null;
+  decidedAt: string | null;
+};
+
+export function fetchReviews(params: { status?: string; search?: string } = {}) {
+  const query = new URLSearchParams();
+  Object.entries(params).forEach(([key, value]) => {
+    if (value) query.set(key, value);
+  });
+  return request<{ items: GoogleReview[]; summary: Record<string, number> }>(
+    `${API_ROUTES.REVIEWS}?${query.toString()}`,
+  );
+}
+
+export function createReviewAsAdmin(input: Record<string, unknown>) {
+  return request<GoogleReview>(`${API_ROUTES.REVIEWS}/admin`, {
+    method: 'POST',
+    body: JSON.stringify(input),
+  });
+}
+
+export function updateReview(id: string, input: Record<string, unknown>) {
+  return request<GoogleReview>(`${API_ROUTES.REVIEWS}/${id}`, {
+    method: 'PATCH',
+    body: JSON.stringify(input),
+  });
+}
+
+export function deleteReview(id: string) {
+  return request(`${API_ROUTES.REVIEWS}/${id}`, { method: 'DELETE' });
+}
+
+export type PublicReview = {
+  id: string;
+  name: string;
+  city: string;
+  loan: string;
+  rating: number;
+  text: string;
+};
+
+/** Public website feed (no login). Approved reviews only. */
+export function fetchPublicReviews(tenantSlug: string) {
+  return request<{ googleReviewUrl: string; reviews: PublicReview[] }>(
+    `${API_ROUTES.WEBSITE_REVIEWS_PUBLIC}?tenantSlug=${encodeURIComponent(tenantSlug)}`,
+    {},
+    false,
+  );
+}
+
+// --- Access: Superadmin delegates permissions ---
+
+export type AccessUser = {
+  id: string;
+  email: string;
+  firstName: string;
+  lastName: string;
+  status: string;
+  isSuperAdmin: boolean;
+  employeeCode: string;
+  orgRole: string;
+  permissions: string[];
+  adminPanelAccess: boolean;
+};
+
+export type AccessOverview = {
+  users: AccessUser[];
+  employeesWithoutLogin: Array<{
+    id: string;
+    employeeCode: string;
+    name: string;
+    email: string;
+    orgRole: string;
+  }>;
+  grantable: string[];
+};
+
+export function fetchAccess() {
+  return request<AccessOverview>(API_ROUTES.ACCESS);
+}
+
+export function updateUserPermissions(userId: string, permissions: string[]) {
+  return request<AccessUser>(`${API_ROUTES.ACCESS}/users/${userId}`, {
+    method: 'PATCH',
+    body: JSON.stringify({ permissions }),
+  });
+}
+
+export function createEmployeeLogin(input: { employeeId: string; password: string; permissions?: string[] }) {
+  return request<AccessUser>(`${API_ROUTES.ACCESS}/users`, {
+    method: 'POST',
+    body: JSON.stringify(input),
+  });
+}

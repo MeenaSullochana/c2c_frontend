@@ -113,7 +113,7 @@ export function LoginPage() {
             <br />
             owner@acme.test
             <br />
-            Field roles use the mobile app login (<span className="font-semibold text-slate-700">client: app</span>).
+            Other staff can use the admin panel only if a Superadmin granted them access. Field roles use the mobile app login (<span className="font-semibold text-slate-700">client: app</span>).
           </p>
         </div>
       </section>

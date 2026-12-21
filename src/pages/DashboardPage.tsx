@@ -10,7 +10,11 @@ import { cardClass, pageEyebrowClass, pageLeadClass, pageTitleClass, statCardCla
 export function DashboardPage() {
   const { user } = useAuth();
   const health = useQuery({ queryKey: ['health'], queryFn: fetchHealth, refetchInterval: 15_000 });
-  const summary = useQuery({ queryKey: ['dashboard-summary'], queryFn: fetchSummary });
+  const summary = useQuery({
+    queryKey: ['dashboard-summary'],
+    queryFn: fetchSummary,
+    enabled: user?.permissions.includes(PERMISSIONS.TENANT_VIEW) ?? false,
+  });
   const reminders = useQuery({
     queryKey: ['lead-reminders'],
     queryFn: fetchReminders,

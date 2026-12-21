@@ -3,7 +3,11 @@ import { BrowserRouter, Route, Routes } from 'react-router-dom';
 import { AdminLayout } from './components/AdminLayout';
 import { ProtectedRoute } from './components/ProtectedRoute';
 import { AuthProvider } from './lib/auth';
-import { I18N_KEYS } from './shared';
+import { I18N_KEYS, PERMISSIONS } from './shared';
+import { RequirePermission } from './components/RequirePermission';
+import { AccessPage } from './pages/AccessPage';
+import { CompanyCategoriesPage } from './pages/CompanyCategoriesPage';
+import { GoogleReviewsPage } from './pages/GoogleReviewsPage';
 import { AttendancePage } from './pages/AttendancePage';
 import { DashboardPage } from './pages/DashboardPage';
 import { EmployeesPage } from './pages/EmployeesPage';
@@ -89,6 +93,30 @@ export function App() {
                     groupLabel="Website"
                     description="Public website company profile, contact blocks, and hero content will be managed here."
                   />
+                }
+              />
+              <Route
+                path="company-categories"
+                element={
+                  <RequirePermission permission={PERMISSIONS.COMPANY_VIEW}>
+                    <CompanyCategoriesPage />
+                  </RequirePermission>
+                }
+              />
+              <Route
+                path="access"
+                element={
+                  <RequirePermission permission={PERMISSIONS.ROLE_ASSIGN}>
+                    <AccessPage />
+                  </RequirePermission>
+                }
+              />
+              <Route
+                path="website/reviews"
+                element={
+                  <RequirePermission permission={PERMISSIONS.REVIEW_VIEW}>
+                    <GoogleReviewsPage />
+                  </RequirePermission>
                 }
               />
               <Route path="website/banks" element={<BanksPage />} />

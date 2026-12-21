@@ -33,6 +33,11 @@ const navGroups: NavGroup[] = [
       { to: '/admin/leads', label: I18N_KEYS.NAV_LEADS, end: true, permission: PERMISSIONS.LEAD_VIEW },
       { to: '/admin/reminders', label: I18N_KEYS.NAV_REMINDERS, permission: PERMISSIONS.LEAD_VIEW },
       { to: '/admin/leads/import', label: I18N_KEYS.NAV_LEAD_IMPORT, permission: PERMISSIONS.LEAD_IMPORT },
+      {
+        to: '/admin/company-categories',
+        label: I18N_KEYS.NAV_COMPANY_CATEGORIES,
+        permission: PERMISSIONS.COMPANY_VIEW,
+      },
     ],
   },
   {
@@ -41,6 +46,7 @@ const navGroups: NavGroup[] = [
     items: [
       { to: '/admin/employees', label: I18N_KEYS.NAV_EMPLOYEES, permission: PERMISSIONS.HRM_EMPLOYEE_VIEW },
       { to: '/admin/roles', label: I18N_KEYS.NAV_ROLES, permission: PERMISSIONS.ROLE_VIEW },
+      { to: '/admin/access', label: I18N_KEYS.NAV_ACCESS, permission: PERMISSIONS.ROLE_ASSIGN },
       { to: '/admin/attendance', label: I18N_KEYS.NAV_ATTENDANCE, permission: PERMISSIONS.HRM_ATTENDANCE_VIEW },
       { to: '/admin/leaves', label: I18N_KEYS.NAV_LEAVES, permission: PERMISSIONS.HRM_LEAVE_VIEW },
       { to: '/admin/payroll', label: I18N_KEYS.NAV_PAYROLL, permission: PERMISSIONS.HRM_EMPLOYEE_VIEW },
@@ -56,6 +62,7 @@ const navGroups: NavGroup[] = [
       { to: '/admin/website/basic', label: I18N_KEYS.NAV_WEBSITE_BASIC, permission: PERMISSIONS.TENANT_UPDATE },
       { to: '/admin/website/banks', label: I18N_KEYS.NAV_BANKS, permission: PERMISSIONS.TENANT_VIEW },
       { to: '/admin/website/enquiries', label: I18N_KEYS.NAV_ENQUIRIES, permission: PERMISSIONS.TENANT_VIEW },
+      { to: '/admin/website/reviews', label: I18N_KEYS.NAV_GOOGLE_REVIEWS, permission: PERMISSIONS.REVIEW_VIEW },
       { to: '/admin/website/announcements', label: I18N_KEYS.NAV_ANNOUNCEMENTS, permission: PERMISSIONS.TENANT_VIEW },
       { to: '/admin/website/loan-types', label: I18N_KEYS.NAV_LOAN_TYPES, permission: PERMISSIONS.TENANT_VIEW },
       { to: '/admin/website/pages', label: I18N_KEYS.NAV_WEBSITE_PAGES, permission: PERMISSIONS.TENANT_VIEW },

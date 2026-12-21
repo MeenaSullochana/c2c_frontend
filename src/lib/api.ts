@@ -39,6 +39,7 @@ export type PublicUser = {
     supportPhone: string;
     address: string;
     website: string;
+    googleReviewUrl?: string;
   };
 };
 

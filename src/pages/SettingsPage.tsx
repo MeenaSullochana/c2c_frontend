@@ -59,6 +59,7 @@ export function SettingsPage() {
                 supportPhone: String(form.get('supportPhone')),
                 address: String(form.get('address')),
                 website: String(form.get('website')),
+                googleReviewUrl: String(form.get('googleReviewUrl') || '').trim(),
               });
               await refreshUser();
               setSaved(true);
@@ -75,6 +76,12 @@ export function SettingsPage() {
           <input name="supportPhone" defaultValue={tenant.supportPhone} className={fieldClass} placeholder="Support phone" />
           <input name="address" defaultValue={tenant.address} className={fieldClass} placeholder="Address" />
           <input name="website" defaultValue={tenant.website} className={fieldClass} placeholder="Website" />
+          <input
+            name="googleReviewUrl"
+            defaultValue={tenant.googleReviewUrl ?? ''}
+            className={fieldClass}
+            placeholder="Google review page link (https://g.page/r/…/review)"
+          />
           <button type="submit" className={buttonClass}>
             {t(I18N_KEYS.COMMON_SAVE)}
           </button>

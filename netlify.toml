@@ -7,6 +7,20 @@
   NPM_CONFIG_PRODUCTION = "false"
   VITE_API_URL = "https://c2c-backend-1.onrender.com/api"
 
+# Same-origin API proxy: lets clients that call <this-site>/api reach the backend
+# without CORS issues. Must stay above the SPA fallback.
+[[redirects]]
+  from = "/api/*"
+  to = "https://c2c-backend-1.onrender.com/api/:splat"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/uploads/*"
+  to = "https://c2c-backend-1.onrender.com/uploads/:splat"
+  status = 200
+  force = true
+
 [[redirects]]
   from = "/*"
   to = "/index.html"

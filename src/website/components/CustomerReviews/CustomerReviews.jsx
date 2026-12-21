@@ -1,9 +1,11 @@
 import { useEffect, useState } from 'react'
 import { FaStar, FaQuoteLeft, FaChevronLeft, FaChevronRight } from 'react-icons/fa'
-import { reviews } from '../../data/reviews'
+import { reviews as fallbackReviews } from '../../data/reviews'
+import { fetchPublicReviews } from '../../../lib/modules-api'
 import './CustomerReviews.css'
 
 const INTERVAL = 4500
+const TENANT_SLUG = import.meta.env.VITE_PUBLIC_TENANT_SLUG || 'acme-hr'
 
 const getPerView = () => {
   if (typeof window === 'undefined') return 3
@@ -22,8 +24,22 @@ export default function CustomerReviews() {
   const [perView, setPerView] = useState(getPerView)
   const [index, setIndex] = useState(0)
   const [paused, setPaused] = useState(false)
+  // Reviews come from the admin panel (approved only); static copy is the fallback.
+  const [reviews, setReviews] = useState(fallbackReviews)
   const maxIndex = Math.max(reviews.length - perView, 0)
   const current = Math.min(index, maxIndex)
+
+  useEffect(() => {
+    let cancelled = false
+    fetchPublicReviews(TENANT_SLUG)
+      .then((data) => {
+        if (!cancelled && data.reviews.length > 0) setReviews(data.reviews)
+      })
+      .catch(() => {})
+    return () => {
+      cancelled = true
+    }
+  }, [])
 
   useEffect(() => {
     const onResize = () => setPerView(getPerView())
