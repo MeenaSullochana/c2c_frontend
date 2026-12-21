@@ -226,12 +226,15 @@ export function EmployeesPage() {
               value={roleId}
               onChange={(event) => {
                 setRoleId(event.target.value);
-                setEmploymentType('INTERNAL');
+                const picked = (roles.data ?? []).find((item) => item.id === event.target.value);
+                setEmploymentType(picked?.employmentType === 'CONTRACT' ? 'CONTRACT' : 'INTERNAL');
               }}
               required
             >
               <option value="">Role</option>
-              {(roles.data ?? []).map((item) => (
+              {(roles.data ?? [])
+                .filter((item) => item.branchIds.length === 0 || !branchId || item.branchIds.includes(branchId))
+                .map((item) => (
                 <option key={item.id} value={item.id}>
                   {item.name} · {item.orgRole}
                 </option>
@@ -242,6 +245,7 @@ export function EmployeesPage() {
                 className={fieldClass}
                 value={employmentType}
                 onChange={(event) => setEmploymentType(event.target.value as 'INTERNAL' | 'CONTRACT')}
+                disabled={selectedRole?.employmentType !== undefined && selectedRole.employmentType !== 'ANY'}
                 required
               >
                 <option value="INTERNAL">Internal (code MZ-…)</option>

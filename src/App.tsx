@@ -6,6 +6,10 @@ import { AuthProvider } from './lib/auth';
 import { I18N_KEYS, PERMISSIONS } from './shared';
 import { RequirePermission } from './components/RequirePermission';
 import { AccessPage } from './pages/AccessPage';
+import { AlertsPage } from './pages/AlertsPage';
+import { DialerPage } from './pages/DialerPage';
+import { LoanFormsPage } from './pages/LoanFormsPage';
+import { OfferLettersPage } from './pages/OfferLettersPage';
 import { CompanyCategoriesPage } from './pages/CompanyCategoriesPage';
 import { GoogleReviewsPage } from './pages/GoogleReviewsPage';
 import { AttendancePage } from './pages/AttendancePage';
@@ -100,6 +104,38 @@ export function App() {
                 element={
                   <RequirePermission permission={PERMISSIONS.COMPANY_VIEW}>
                     <CompanyCategoriesPage />
+                  </RequirePermission>
+                }
+              />
+              <Route
+                path="dialer"
+                element={
+                  <RequirePermission permission={PERMISSIONS.DIALER_QUEUE_VIEW}>
+                    <DialerPage />
+                  </RequirePermission>
+                }
+              />
+              <Route
+                path="loan-forms"
+                element={
+                  <RequirePermission permission={PERMISSIONS.LOAN_FORM_VIEW}>
+                    <LoanFormsPage />
+                  </RequirePermission>
+                }
+              />
+              <Route
+                path="alerts"
+                element={
+                  <RequirePermission permission={PERMISSIONS.ALERT_VIEW}>
+                    <AlertsPage />
+                  </RequirePermission>
+                }
+              />
+              <Route
+                path="offer-letters"
+                element={
+                  <RequirePermission permission={PERMISSIONS.HRM_OFFER_LETTER_VIEW}>
+                    <OfferLettersPage />
                   </RequirePermission>
                 }
               />

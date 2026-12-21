@@ -33,7 +33,14 @@ const PAGE_SIZE = 50;
 export function CompanyCategoriesPage() {
   const { user } = useAuth();
   const queryClient = useQueryClient();
-  const canManage = user?.permissions.includes(PERMISSIONS.COMPANY_MANAGE) ?? false;
+  // Page shows the manage tools to anyone with a write permission; the API enforces each action.
+  const canManage =
+    [
+      PERMISSIONS.COMPANY_IMPORT,
+      PERMISSIONS.COMPANY_CREATE,
+      PERMISSIONS.COMPANY_UPDATE,
+      PERMISSIONS.COMPANY_DELETE,
+    ].some((permission) => user?.permissions.includes(permission)) ?? false;
   const fileInput = useRef<HTMLInputElement>(null);
 
   const [search, setSearch] = useState('');

@@ -1,4 +1,12 @@
-import { I18N_KEYS, ORG_ROLE_LABELS, ORG_ROLE_SCOPE, ORG_ROLES, PERMISSIONS } from '../shared';
+import {
+  I18N_KEYS,
+  ORG_ROLE_LABELS,
+  ORG_ROLE_SCOPE,
+  ORG_ROLES,
+  PERMISSIONS,
+  defaultPermissionsFor,
+  type OrgRole,
+} from '../shared';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useMemo, useState } from 'react';
 import {
@@ -13,32 +21,37 @@ import {
   tdClass,
   thClass,
 } from '../components/ui';
+import { PermissionMatrix } from '../components/PermissionMatrix';
 import { ApiError } from '../lib/api';
 import { useAuth } from '../lib/auth';
 import { t, translateMessage } from '../lib/i18n';
-import { createRole, fetchRoles } from '../lib/modules-api';
+import {
+  createRole,
+  deleteRole,
+  fetchBranches,
+  fetchRoles,
+  updateRole,
+  type RoleRecord,
+} from '../lib/modules-api';
 
-const permissionOptions = Object.values(PERMISSIONS);
 const selectableRoles = [...ORG_ROLES];
 const PAGE_SIZES = [6, 12, 24, 48] as const;
 
-type RoleRow = {
-  id: string;
-  name: string;
-  key: string;
-  description: string;
-  orgRole: string;
-  permissions: string[];
+const EMPLOYMENT_LABELS: Record<RoleRecord['employmentType'], string> = {
+  ANY: 'Internal + Contract',
+  INTERNAL: 'Internal only',
+  CONTRACT: 'Contract only',
 };
 
-function exportRolesCsv(rows: RoleRow[], filename: string) {
-  const header = ['Name', 'Key', 'Org role', 'Data scope', 'Description', 'Permissions count', 'Permissions'];
+function exportRolesCsv(rows: RoleRecord[], filename: string) {
+  const header = ['Name', 'Key', 'Org role', 'Employment', 'Data scope', 'Description', 'Permissions count', 'Permissions'];
   const lines = rows.map((row) => {
     const scope = ORG_ROLE_SCOPE[row.orgRole as keyof typeof ORG_ROLE_SCOPE] ?? 'SELF';
     const cells = [
       row.name,
       row.key,
       ORG_ROLE_LABELS[row.orgRole as keyof typeof ORG_ROLE_LABELS] ?? row.orgRole,
+      EMPLOYMENT_LABELS[row.employmentType] ?? row.employmentType,
       scope,
       row.description || '',
       String(row.permissions.length),
@@ -60,13 +73,16 @@ export function RolesPage() {
   const queryClient = useQueryClient();
   const roles = useQuery({ queryKey: ['roles'], queryFn: fetchRoles });
   const [error, setError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
   const [search, setSearch] = useState('');
   const [orgFilter, setOrgFilter] = useState('ALL');
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState<(typeof PAGE_SIZES)[number]>(12);
-  const [selected, setSelected] = useState<RoleRow | null>(null);
-  const [showCreate, setShowCreate] = useState(false);
-  const canManage = user?.permissions.includes(PERMISSIONS.ROLE_MANAGE) ?? false;
+  /** `null` = closed, `'new'` = creating, otherwise the role being edited. */
+  const [editing, setEditing] = useState<RoleRecord | 'new' | null>(null);
+  const has = (permission: string) => user?.permissions.includes(permission) ?? false;
+  const canCreate = has(PERMISSIONS.ROLE_CREATE);
+  const canUpdate = has(PERMISSIONS.ROLE_UPDATE);
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -95,7 +111,7 @@ export function RolesPage() {
           <h1 className={pageTitleClass}>{t(I18N_KEYS.NAV_ROLES)}</h1>
           <p className={pageLeadClass}>
             Business Head → Regional Head → Area Head → Branch Manager → Sales Manager → Acquisition Manager.
-            Superadmin uses the admin panel; field roles use the app.
+            Pick exactly which actions each role may do. Changes reach everyone already holding the role.
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
@@ -109,64 +125,16 @@ export function RolesPage() {
           >
             Export CSV
           </button>
-          {canManage ? (
-            <button type="button" className={buttonClass} onClick={() => setShowCreate((v) => !v)}>
-              {showCreate ? 'Hide form' : 'New role'}
+          {canCreate ? (
+            <button type="button" className={buttonClass} onClick={() => setEditing('new')}>
+              New role
             </button>
           ) : null}
         </div>
       </header>
 
       {error ? <p className="text-sm text-[#C62127]">{error}</p> : null}
-
-      {canManage && showCreate ? (
-        <section className={`${cardClass} mz-rise`}>
-          <h2 className="font-display text-xl text-[#0c1624]">Create role</h2>
-          <form
-            className="mt-4 grid gap-3 md:grid-cols-2"
-            onSubmit={(event) => {
-              event.preventDefault();
-              const formEl = event.currentTarget;
-              const form = new FormData(formEl);
-              const selectedPerms = permissionOptions.filter((key) => form.getAll('permissions').includes(key));
-              createRole({
-                name: String(form.get('name')),
-                orgRole: String(form.get('orgRole')),
-                description: String(form.get('description') || ''),
-                permissions: selectedPerms,
-              })
-                .then(() => {
-                  formEl.reset();
-                  setError(null);
-                  setShowCreate(false);
-                  void queryClient.invalidateQueries({ queryKey: ['roles'] });
-                })
-                .catch((err) => setError(translateMessage(err instanceof ApiError ? err.message : err)));
-            }}
-          >
-            <input name="name" placeholder="TN Regional Head" className={fieldClass} required />
-            <select name="orgRole" className={fieldClass} required defaultValue="BRANCH_MANAGER">
-              {selectableRoles.map((role) => (
-                <option key={role} value={role}>
-                  {ORG_ROLE_LABELS[role]} · scope {ORG_ROLE_SCOPE[role]}
-                </option>
-              ))}
-            </select>
-            <input name="description" placeholder="Description" className={`${fieldClass} md:col-span-2`} />
-            <div className="md:col-span-2 grid max-h-48 grid-cols-2 gap-2 overflow-auto rounded-2xl border border-slate-100 bg-slate-50/80 p-3 text-xs">
-              {permissionOptions.map((permission) => (
-                <label key={permission} className="flex items-center gap-2 text-slate-600">
-                  <input type="checkbox" name="permissions" value={permission} />
-                  {permission}
-                </label>
-              ))}
-            </div>
-            <button type="submit" className={buttonClass}>
-              {t(I18N_KEYS.COMMON_CREATE)}
-            </button>
-          </form>
-        </section>
-      ) : null}
+      {notice ? <p className="text-sm text-emerald-600">{notice}</p> : null}
 
       <section className={cardClass}>
         <div className="grid gap-3 md:grid-cols-3">
@@ -220,7 +188,6 @@ export function RolesPage() {
         </div>
         <p className="mt-3 text-xs text-slate-400">
           Showing {pageRows.length} of {filtered.length} role{filtered.length === 1 ? '' : 's'}
-          {orgFilter === 'ALL' ? ' (all list)' : ''}
         </p>
       </section>
 
@@ -232,7 +199,10 @@ export function RolesPage() {
               <tr className="border-b border-slate-100 bg-slate-50/70">
                 <th className={`${thClass} pl-6 pt-4`}>Role</th>
                 <th className={`${thClass} pt-4`}>Org level</th>
+                <th className={`${thClass} pt-4`}>Employment</th>
                 <th className={`${thClass} pt-4`}>Data scope</th>
+                <th className={`${thClass} pt-4`}>Branches</th>
+                <th className={`${thClass} pt-4`}>People</th>
                 <th className={`${thClass} pt-4`}>Permissions</th>
                 <th className={`${thClass} pt-4 pr-6`} />
               </tr>
@@ -242,7 +212,7 @@ export function RolesPage() {
                 <tr
                   key={role.id}
                   className="cursor-pointer border-t border-slate-50 transition hover:bg-[#0087C3]/[0.04]"
-                  onClick={() => setSelected(role)}
+                  onClick={() => setEditing(role)}
                 >
                   <td className={`${tdClass} pl-6`}>
                     <div className="font-semibold text-slate-800">{role.name}</div>
@@ -251,14 +221,17 @@ export function RolesPage() {
                   <td className={tdClass}>
                     {ORG_ROLE_LABELS[role.orgRole as keyof typeof ORG_ROLE_LABELS] ?? role.orgRole}
                   </td>
+                  <td className={tdClass}>{EMPLOYMENT_LABELS[role.employmentType] ?? role.employmentType}</td>
                   <td className={tdClass}>
                     <span className="rounded-lg bg-[#0087C3]/10 px-2 py-1 text-xs font-semibold text-[#0087C3]">
                       {ORG_ROLE_SCOPE[role.orgRole as keyof typeof ORG_ROLE_SCOPE] ?? 'SELF'}
                     </span>
                   </td>
+                  <td className={tdClass}>{role.branchIds.length === 0 ? 'All' : role.branchIds.length}</td>
+                  <td className={tdClass}>{role.employeeCount}</td>
                   <td className={tdClass}>{role.permissions.length}</td>
                   <td className={`${tdClass} pr-6`}>
-                    <span className="text-sm font-semibold text-[#0087C3]">View</span>
+                    <span className="text-sm font-semibold text-[#0087C3]">{canUpdate ? 'Edit' : 'View'}</span>
                   </td>
                 </tr>
               ))}
@@ -294,82 +267,251 @@ export function RolesPage() {
         </div>
       </section>
 
-      {selected ? (
-        <div
-          className="fixed inset-0 z-40 flex items-end justify-center bg-[#0c1624]/45 p-4 backdrop-blur-[2px] sm:items-center"
-          onClick={() => setSelected(null)}
-          role="presentation"
-        >
-          <article
-            className={`${cardClass} mz-rise max-h-[88vh] w-full max-w-2xl overflow-y-auto`}
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="flex items-start justify-between gap-4">
-              <div>
-                <p className={pageEyebrowClass}>Role detail</p>
-                <h2 className="font-display mt-1 text-3xl text-[#0c1624]">{selected.name}</h2>
-                <p className="mt-1 text-sm text-slate-500">{selected.key}</p>
-              </div>
-              <button
-                type="button"
-                className="rounded-xl border border-slate-200 px-3 py-1.5 text-sm text-slate-500 hover:text-slate-800"
-                onClick={() => setSelected(null)}
-              >
-                Close
-              </button>
-            </div>
-
-            <div className="mt-6 grid gap-3 sm:grid-cols-2">
-              <Detail label="Org level" value={ORG_ROLE_LABELS[selected.orgRole as keyof typeof ORG_ROLE_LABELS] ?? selected.orgRole} />
-              <Detail
-                label="Data scope"
-                value={ORG_ROLE_SCOPE[selected.orgRole as keyof typeof ORG_ROLE_SCOPE] ?? 'SELF'}
-              />
-              <Detail label="Permissions" value={String(selected.permissions.length)} />
-              <Detail label="Description" value={selected.description || 'No description'} />
-            </div>
-
-            <div className="mt-6">
-              <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-400">
-                Full permission list
-              </p>
-              <ul className="mt-3 grid gap-2 sm:grid-cols-2">
-                {selected.permissions.length === 0 ? (
-                  <li className="rounded-xl bg-slate-50 px-3 py-2 text-sm text-slate-400">No permissions assigned</li>
-                ) : (
-                  selected.permissions.map((perm) => (
-                    <li
-                      key={perm}
-                      className="rounded-xl border border-slate-100 bg-slate-50/80 px-3 py-2 text-xs font-medium text-slate-600"
-                    >
-                      {perm}
-                    </li>
-                  ))
-                )}
-              </ul>
-            </div>
-
-            <div className="mt-6 flex flex-wrap gap-2">
-              <button
-                type="button"
-                className={ghostButtonClass}
-                onClick={() => exportRolesCsv([selected], `role-${selected.key}.csv`)}
-              >
-                Export this role
-              </button>
-            </div>
-          </article>
-        </div>
+      {editing ? (
+        <RoleEditor
+          key={editing === 'new' ? 'new' : editing.id}
+          role={editing === 'new' ? null : editing}
+          canSave={editing === 'new' ? canCreate : canUpdate}
+          canDelete={has(PERMISSIONS.ROLE_DELETE)}
+          grantable={new Set(user?.permissions ?? [])}
+          onClose={() => setEditing(null)}
+          onError={(err) => setError(translateMessage(err instanceof ApiError ? err.message : err))}
+          onDone={(message) => {
+            setError(null);
+            setNotice(message);
+            setEditing(null);
+            void queryClient.invalidateQueries({ queryKey: ['roles'] });
+            void queryClient.invalidateQueries({ queryKey: ['access'] });
+          }}
+        />
       ) : null}
     </div>
   );
 }
 
-function Detail({ label, value }: { label: string; value: string }) {
+function RoleEditor({
+  role,
+  canSave,
+  canDelete,
+  grantable,
+  onClose,
+  onError,
+  onDone,
+}: {
+  role: RoleRecord | null;
+  canSave: boolean;
+  canDelete: boolean;
+  grantable: Set<string>;
+  onClose: () => void;
+  onError: (err: unknown) => void;
+  onDone: (message: string) => void;
+}) {
+  const branches = useQuery({ queryKey: ['branches'], queryFn: fetchBranches });
+  const original = useMemo(() => new Set(role?.permissions ?? []), [role]);
+  const [name, setName] = useState(role?.name ?? '');
+  const [orgRole, setOrgRole] = useState<string>(role?.orgRole ?? 'BRANCH_MANAGER');
+  const [employmentType, setEmploymentType] = useState<RoleRecord['employmentType']>(role?.employmentType ?? 'ANY');
+  const [description, setDescription] = useState(role?.description ?? '');
+  const [branchIds, setBranchIds] = useState<Set<string>>(new Set(role?.branchIds ?? []));
+  const [permissions, setPermissions] = useState<Set<string>>(new Set(role?.permissions ?? []));
+  const [busy, setBusy] = useState(false);
+  const inUse = (role?.employeeCount ?? 0) > 0;
+
+  function loadDefaults() {
+    setPermissions(
+      new Set(defaultPermissionsFor(orgRole as OrgRole, employmentType === 'CONTRACT' ? 'CONTRACT' : 'INTERNAL')),
+    );
+  }
+
+  function save() {
+    setBusy(true);
+    const body = {
+      name,
+      description,
+      orgRole,
+      employmentType,
+      branchIds: [...branchIds],
+      permissions: [...permissions],
+    };
+    const request = role ? updateRole(role.id, body) : createRole(body);
+    request
+      .then(() =>
+        onDone(
+          role
+            ? `Role saved. ${role.employeeCount} existing ${role.employeeCount === 1 ? 'person was' : 'people were'} updated.`
+            : 'Role created.',
+        ),
+      )
+      .catch(onError)
+      .finally(() => setBusy(false));
+  }
+
+  function remove() {
+    if (!role || !window.confirm(`Delete role "${role.name}"?`)) return;
+    setBusy(true);
+    deleteRole(role.id)
+      .then(() => onDone('Role deleted.'))
+      .catch(onError)
+      .finally(() => setBusy(false));
+  }
+
   return (
-    <div className="rounded-2xl border border-slate-100 bg-slate-50/80 px-4 py-3">
-      <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-400">{label}</p>
-      <p className="mt-1.5 text-sm font-semibold text-slate-800">{value}</p>
+    <div
+      className="fixed inset-0 z-40 flex items-end justify-center bg-[#0c1624]/45 p-4 backdrop-blur-[2px] sm:items-center"
+      onClick={onClose}
+      role="presentation"
+    >
+      <article
+        className={`${cardClass} mz-rise max-h-[92vh] w-full max-w-4xl overflow-y-auto`}
+        onClick={(event) => event.stopPropagation()}
+      >
+        <div className="flex items-start justify-between gap-4">
+          <div>
+            <p className={pageEyebrowClass}>{role ? 'Edit role' : 'New role'}</p>
+            <h2 className="font-display mt-1 text-3xl text-[#0c1624]">{role ? role.name : 'Create role'}</h2>
+            {role ? (
+              <p className="mt-1 text-sm text-slate-500">
+                {role.key} · {role.employeeCount} {role.employeeCount === 1 ? 'person' : 'people'}
+              </p>
+            ) : null}
+          </div>
+          <button
+            type="button"
+            className="rounded-xl border border-slate-200 px-3 py-1.5 text-sm text-slate-500 hover:text-slate-800"
+            onClick={onClose}
+          >
+            Close
+          </button>
+        </div>
+
+        <div className="mt-5 grid gap-3 md:grid-cols-2">
+          <input
+            className={fieldClass}
+            placeholder="Role name (e.g. Chennai Branch Manager)"
+            value={name}
+            disabled={!canSave}
+            onChange={(event) => setName(event.target.value)}
+          />
+          <select
+            className={fieldClass}
+            value={orgRole}
+            disabled={!canSave || inUse}
+            onChange={(event) => setOrgRole(event.target.value)}
+          >
+            {selectableRoles.map((item) => (
+              <option key={item} value={item}>
+                {ORG_ROLE_LABELS[item]} · scope {ORG_ROLE_SCOPE[item]}
+              </option>
+            ))}
+          </select>
+          <select
+            className={fieldClass}
+            value={employmentType}
+            disabled={!canSave}
+            onChange={(event) => setEmploymentType(event.target.value as RoleRecord['employmentType'])}
+          >
+            {(Object.keys(EMPLOYMENT_LABELS) as Array<RoleRecord['employmentType']>).map((item) => (
+              <option key={item} value={item}>
+                {EMPLOYMENT_LABELS[item]}
+              </option>
+            ))}
+          </select>
+          <input
+            className={fieldClass}
+            placeholder="Description"
+            value={description}
+            disabled={!canSave}
+            onChange={(event) => setDescription(event.target.value)}
+          />
+        </div>
+        {inUse ? (
+          <p className="mt-2 text-xs text-slate-400">
+            Org level can&apos;t change while people hold this role.
+          </p>
+        ) : null}
+
+        <div className="mt-5">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-400">
+            Branches (none ticked = every branch)
+          </p>
+          <div className="mt-2 grid max-h-32 grid-cols-2 gap-1.5 overflow-auto rounded-2xl border border-slate-100 bg-slate-50/80 p-3 text-xs sm:grid-cols-3">
+            {(branches.data ?? []).map((branch) => (
+              <label key={branch.id} className="flex items-center gap-2 text-slate-600">
+                <input
+                  type="checkbox"
+                  checked={branchIds.has(branch.id)}
+                  disabled={!canSave}
+                  onChange={() =>
+                    setBranchIds((current) => {
+                      const next = new Set(current);
+                      if (next.has(branch.id)) next.delete(branch.id);
+                      else next.add(branch.id);
+                      return next;
+                    })
+                  }
+                />
+                {branch.name}
+              </label>
+            ))}
+          </div>
+        </div>
+
+        <div className="mt-5">
+          <div className="flex items-center justify-between">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-400">
+              Permissions ({permissions.size})
+            </p>
+            {canSave ? (
+              <button type="button" className="text-xs font-semibold text-[#0087C3]" onClick={loadDefaults}>
+                Load defaults for this role
+              </button>
+            ) : null}
+          </div>
+          <div className="mt-2">
+            <PermissionMatrix
+              value={permissions}
+              onChange={setPermissions}
+              readOnly={!canSave}
+              isLocked={(key) => !grantable.has(key) && !original.has(key)}
+            />
+          </div>
+        </div>
+
+        {canSave || canDelete ? (
+          <div className="mt-6 flex flex-wrap gap-3">
+            {canSave ? (
+              <button
+                type="button"
+                className={buttonClass}
+                disabled={busy || name.trim().length < 2}
+                onClick={save}
+              >
+                {role ? t(I18N_KEYS.COMMON_SAVE) : t(I18N_KEYS.COMMON_CREATE)}
+              </button>
+            ) : null}
+            {role && canDelete ? (
+              <button
+                type="button"
+                className="rounded-xl border border-[#C62127]/30 px-4 py-2 text-sm font-semibold text-[#C62127] disabled:opacity-40"
+                disabled={busy || role.employeeCount > 0}
+                title={role.employeeCount > 0 ? 'Reassign people before deleting' : undefined}
+                onClick={remove}
+              >
+                Delete
+              </button>
+            ) : null}
+            {role ? (
+              <button
+                type="button"
+                className={ghostButtonClass}
+                onClick={() => exportRolesCsv([role], `role-${role.key}.csv`)}
+              >
+                Export this role
+              </button>
+            ) : null}
+          </div>
+        ) : null}
+      </article>
     </div>
   );
 }

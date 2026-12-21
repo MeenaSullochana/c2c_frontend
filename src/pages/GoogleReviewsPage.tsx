@@ -41,7 +41,7 @@ function Stars({ value }: { value: number }) {
 export function GoogleReviewsPage() {
   const { user } = useAuth();
   const queryClient = useQueryClient();
-  const canManage = user?.permissions.includes(PERMISSIONS.REVIEW_MANAGE) ?? false;
+  const canManage = user?.permissions.includes(PERMISSIONS.REVIEW_APPROVE) ?? false;
   const [filter, setFilter] = useState<(typeof FILTERS)[number]>('ALL');
   const [search, setSearch] = useState('');
   const [error, setError] = useState<string | null>(null);

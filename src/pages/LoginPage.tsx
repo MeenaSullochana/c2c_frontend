@@ -80,8 +80,14 @@ export function LoginPage() {
             })}
           >
             <label className="block text-sm text-slate-600">
-              {t(I18N_KEYS.AUTH_EMAIL)}
-              <input type="email" className={`${fieldClass} mt-1.5`} {...form.register('email', { required: true })} />
+              {t(I18N_KEYS.AUTH_IDENTIFIER)}
+              <input
+                type="text"
+                autoComplete="username"
+                placeholder="MZ-0001 or name@company.com"
+                className={`${fieldClass} mt-1.5`}
+                {...form.register('email', { required: true })}
+              />
             </label>
             <label className="block text-sm text-slate-600">
               {t(I18N_KEYS.AUTH_PASSWORD)}

@@ -438,22 +438,33 @@ export function fetchLead(id: string) {
   return request<Lead>(`${API_ROUTES.LEADS}/${id}`);
 }
 
+export type RoleRecord = {
+  id: string;
+  name: string;
+  key: string;
+  description: string;
+  minAge: number;
+  orgRole: string;
+  permissions: string[];
+  employmentType: 'ANY' | 'INTERNAL' | 'CONTRACT';
+  branchIds: string[];
+  employeeCount: number;
+};
+
 export function fetchRoles() {
-  return request<
-    Array<{
-      id: string;
-      name: string;
-      key: string;
-      description: string;
-      minAge: number;
-      orgRole: string;
-      permissions: string[];
-    }>
-  >(API_ROUTES.HRM_ROLES);
+  return request<RoleRecord[]>(API_ROUTES.HRM_ROLES);
 }
 
 export function createRole(input: Record<string, unknown>) {
   return request(API_ROUTES.HRM_ROLES, { method: 'POST', body: JSON.stringify(input) });
+}
+
+export function updateRole(id: string, input: Record<string, unknown>) {
+  return request<RoleRecord>(`${API_ROUTES.HRM_ROLES}/${id}`, { method: 'PATCH', body: JSON.stringify(input) });
+}
+
+export function deleteRole(id: string) {
+  return request(`${API_ROUTES.HRM_ROLES}/${id}`, { method: 'DELETE' });
 }
 
 export function fetchReminders() {
@@ -733,9 +744,49 @@ export type AccessUser = {
   isSuperAdmin: boolean;
   employeeCode: string;
   orgRole: string;
+  employmentType: string;
+  lastLoginAt: string | null;
   permissions: string[];
   adminPanelAccess: boolean;
 };
+
+export type AccessPreview = {
+  user: AccessUser;
+  scope: string;
+  orgRole: string;
+  branch: { id: string; name: string } | null;
+  appAccess: boolean;
+  appModules: string[];
+  adminPanelAccess: boolean;
+  visibleEmployees: number;
+  visibleLeads: number;
+  ownLeads: number;
+  capabilities: {
+    changeLeadStatus: boolean;
+    assignLeads: boolean;
+    approveLeave: boolean;
+    viewPayslips: boolean;
+    manageCompanies: boolean;
+  };
+};
+
+export function fetchAccessPreview(userId: string) {
+  return request<AccessPreview>(`${API_ROUTES.ACCESS}/users/${userId}/preview`);
+}
+
+export function resetUserPassword(userId: string, password: string) {
+  return request(`${API_ROUTES.ACCESS}/users/${userId}/reset-password`, {
+    method: 'POST',
+    body: JSON.stringify({ password }),
+  });
+}
+
+export function setUserStatus(userId: string, status: 'ACTIVE' | 'DEACTIVATED') {
+  return request<AccessUser>(`${API_ROUTES.ACCESS}/users/${userId}/status`, {
+    method: 'POST',
+    body: JSON.stringify({ status }),
+  });
+}
 
 export type AccessOverview = {
   users: AccessUser[];
@@ -765,4 +816,189 @@ export function createEmployeeLogin(input: { employeeId: string; password: strin
     method: 'POST',
     body: JSON.stringify(input),
   });
+}
+
+// ------------------------------------------------------------- alerts
+export type AlertItem = {
+  id: string;
+  title: string;
+  message: string;
+  severity: 'INFO' | 'WARNING' | 'CRITICAL';
+  createdByName: string;
+  createdAt: string | null;
+  expiresAt: string | null;
+  read: boolean;
+  audienceType?: string;
+  audienceLabel?: string;
+  recipientCount?: number;
+  readCount?: number;
+};
+
+export function fetchMyAlerts() {
+  return request<{ unread: number; items: AlertItem[] }>(API_ROUTES.ALERTS);
+}
+
+export function fetchSentAlerts() {
+  return request<AlertItem[]>(`${API_ROUTES.ALERTS}/sent`);
+}
+
+export function createAlert(input: Record<string, unknown>) {
+  return request<AlertItem>(API_ROUTES.ALERTS, { method: 'POST', body: JSON.stringify(input) });
+}
+
+export function markAlertRead(id: string) {
+  return request(`${API_ROUTES.ALERTS}/${id}/read`, { method: 'POST' });
+}
+
+export function deleteAlert(id: string) {
+  return request(`${API_ROUTES.ALERTS}/${id}`, { method: 'DELETE' });
+}
+
+// --------------------------------------------------------- loan forms
+export type LoanFormRecord = {
+  id: string;
+  formNo: string;
+  leadId: string | null;
+  ownerName: string;
+  ownerCode: string;
+  applicantName: string;
+  phone: string;
+  email: string;
+  city: string;
+  companyName: string;
+  companyCategory: string;
+  monthlyIncome: number;
+  loanType: string;
+  bankName: string;
+  amount: number;
+  tenureMonths: number;
+  notes: string;
+  status: 'DRAFT' | 'SUBMITTED' | 'APPROVED' | 'REJECTED';
+  submittedAt: string | null;
+  decidedAt: string | null;
+  decisionRemarks: string;
+  createdAt: string | null;
+};
+
+export function fetchLoanForms(status = '') {
+  return request<LoanFormRecord[]>(`${API_ROUTES.LOAN_FORMS}${status ? `?status=${status}` : ''}`);
+}
+
+export function createLoanForm(input: Record<string, unknown>) {
+  return request<LoanFormRecord>(API_ROUTES.LOAN_FORMS, { method: 'POST', body: JSON.stringify(input) });
+}
+
+export function updateLoanForm(id: string, input: Record<string, unknown>) {
+  return request<LoanFormRecord>(`${API_ROUTES.LOAN_FORMS}/${id}`, { method: 'PATCH', body: JSON.stringify(input) });
+}
+
+export function submitLoanForm(id: string) {
+  return request<LoanFormRecord>(`${API_ROUTES.LOAN_FORMS}/${id}/submit`, { method: 'POST' });
+}
+
+export function decideLoanForm(id: string, decision: 'approve' | 'reject', remarks = '') {
+  return request<LoanFormRecord>(`${API_ROUTES.LOAN_FORMS}/${id}/${decision}`, {
+    method: 'POST',
+    body: JSON.stringify({ remarks }),
+  });
+}
+
+export function deleteLoanForm(id: string) {
+  return request(`${API_ROUTES.LOAN_FORMS}/${id}`, { method: 'DELETE' });
+}
+
+// ------------------------------------------------------- offer letters
+export type OfferLetterRecord = {
+  id: string;
+  offerNo: string;
+  candidateName: string;
+  candidateEmail: string;
+  candidatePhone: string;
+  orgRole: string;
+  employmentType: string;
+  designationTitle: string;
+  branchId: string;
+  branchName: string;
+  joiningDate: string;
+  basicSalary: number;
+  hra: number;
+  allowances: number;
+  deductions: number;
+  netMonthly: number;
+  validUntil: string | null;
+  body: string;
+  status: 'DRAFT' | 'SENT' | 'ACCEPTED' | 'DECLINED' | 'REVOKED';
+  sentAt: string | null;
+  createdAt: string | null;
+};
+
+export function fetchOfferLetters() {
+  return request<OfferLetterRecord[]>(API_ROUTES.OFFER_LETTERS);
+}
+
+export function createOfferLetter(input: Record<string, unknown>) {
+  return request<OfferLetterRecord>(API_ROUTES.OFFER_LETTERS, { method: 'POST', body: JSON.stringify(input) });
+}
+
+export function offerLetterAction(id: string, action: 'send' | 'revoke' | 'respond', body?: Record<string, unknown>) {
+  return request<OfferLetterRecord>(`${API_ROUTES.OFFER_LETTERS}/${id}/${action}`, {
+    method: 'POST',
+    body: body ? JSON.stringify(body) : undefined,
+  });
+}
+
+// ------------------------------------------------------------- dialer
+export type DialerQueueItem = {
+  id: string;
+  name: string;
+  phone: string;
+  status: string;
+  loanType: string;
+  reminderAt: string | null;
+  nextFollowUpAt: string | null;
+  due: boolean;
+};
+
+export type CallRecord = {
+  id: string;
+  leadId: string;
+  leadName: string;
+  employeeName: string;
+  startedAt: string;
+  durationSec: number;
+  outcome: string;
+  notes: string;
+};
+
+export type CallReport = {
+  totals: { calls: number; connected: number; totalSec: number; connectRate: number };
+  byEmployee: Array<{
+    employeeId: string;
+    name: string;
+    employeeCode: string;
+    calls: number;
+    connected: number;
+    connectRate: number;
+    totalSec: number;
+    avgSec: number;
+  }>;
+  byDay: Array<{ date: string; calls: number; connected: number }>;
+};
+
+export function fetchDialerQueue() {
+  return request<{ total: number; due: number; items: DialerQueueItem[] }>(`${API_ROUTES.DIALER}/queue`);
+}
+
+export function logCall(input: Record<string, unknown>) {
+  return request<CallRecord>(`${API_ROUTES.DIALER}/calls`, { method: 'POST', body: JSON.stringify(input) });
+}
+
+export function fetchCalls(params: Record<string, string> = {}) {
+  const query = new URLSearchParams(params).toString();
+  return request<CallRecord[]>(`${API_ROUTES.DIALER}/calls${query ? `?${query}` : ''}`);
+}
+
+export function fetchCallReport(params: Record<string, string> = {}) {
+  const query = new URLSearchParams(params).toString();
+  return request<CallReport>(`${API_ROUTES.DIALER}/report${query ? `?${query}` : ''}`);
 }

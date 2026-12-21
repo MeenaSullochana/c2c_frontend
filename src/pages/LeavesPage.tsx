@@ -14,7 +14,7 @@ export function LeavesPage() {
   const types = useQuery({ queryKey: ['leave-types'], queryFn: fetchLeaveTypes });
   const employees = useQuery({ queryKey: ['employees'], queryFn: () => fetchEmployees() });
   const [error, setError] = useState<string | null>(null);
-  const canManage = user?.permissions.includes(PERMISSIONS.HRM_LEAVE_MANAGE) ?? false;
+  const canManage = user?.permissions.includes(PERMISSIONS.HRM_LEAVE_APPROVE) ?? false;
   const selfEmployeeId = user?.employeeId ?? '';
 
   const refresh = () => {
