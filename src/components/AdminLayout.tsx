@@ -135,7 +135,7 @@ export function AdminLayout() {
 
   return (
     <div className="flex min-h-screen">
-      <aside className="relative flex w-[17.5rem] flex-col overflow-hidden bg-[var(--mz-sidebar)] px-4 py-6 text-white shadow-[12px_0_40px_-28px_rgba(12,22,36,0.55)]">
+      <aside className="sticky top-0 h-screen w-[17.5rem] shrink-0 flex flex-col overflow-hidden bg-[var(--mz-sidebar)] px-4 py-6 text-white shadow-[12px_0_40px_-28px_rgba(12,22,36,0.55)]">
         <div
           className="pointer-events-none absolute inset-0 opacity-70"
           style={{
@@ -152,7 +152,7 @@ export function AdminLayout() {
           </div>
         </div>
 
-        <nav className="relative mt-7 flex flex-1 flex-col gap-3 overflow-y-auto pr-1">
+        <nav className="relative mt-7 flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto overscroll-contain pr-1 [scrollbar-width:thin] [scrollbar-color:rgba(255,255,255,0.25)_transparent]">
           <NavLink
             to={dashboardLink.to}
             end={dashboardLink.end}
