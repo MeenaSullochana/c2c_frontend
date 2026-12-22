@@ -6,6 +6,7 @@ import { fetchAppBootstrap } from '../../lib/modules-api';
 
 /** Every app module key maps to one screen. Which ones show up comes only from the server. */
 const MODULES: Array<{ key: string; to: string; label: I18nKey; icon: string }> = [
+  { key: PERMISSIONS.APP_MODULE_TEAM, to: '/m/team', label: I18N_KEYS.NAV_MY_TEAM, icon: '👥' },
   { key: PERMISSIONS.APP_MODULE_LEADS, to: '/m/leads', label: I18N_KEYS.NAV_LEADS, icon: '📋' },
   { key: PERMISSIONS.APP_MODULE_DIALER, to: '/m/dialer', label: I18N_KEYS.NAV_DIALER, icon: '📞' },
   { key: PERMISSIONS.APP_MODULE_ATTENDANCE, to: '/m/attendance', label: I18N_KEYS.NAV_ATTENDANCE, icon: '🕘' },

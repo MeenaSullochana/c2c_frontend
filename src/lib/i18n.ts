@@ -73,6 +73,7 @@ const dictionaries: Record<SupportedLocale, Partial<Record<I18nKey, string>>> = 
     [I18N_KEYS.NAV_LOAN_FORMS]: 'Loan forms',
     [I18N_KEYS.NAV_OFFER_LETTERS]: 'Offer letters',
     [I18N_KEYS.NAV_DIALER]: 'Dialer',
+    [I18N_KEYS.NAV_MY_TEAM]: 'My team',
     'alert.expiry_invalid': 'The expiry time must be in the future',
     'alert.broadcast_forbidden': 'You do not have permission to alert everyone',
     'alert.no_recipients': 'No employees in your scope match this audience',

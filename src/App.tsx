@@ -11,6 +11,8 @@ import { MobileShell } from './pages/mobile/MobileShell';
 import { MobileHomePage } from './pages/mobile/MobileHomePage';
 import { MobileLoginPage } from './pages/mobile/MobileLoginPage';
 import { MobileReviewPage } from './pages/mobile/MobileReviewPage';
+import { MobileTeamPage } from './pages/mobile/MobileTeamPage';
+import { MobileTeamMemberPage } from './pages/mobile/MobileTeamMemberPage';
 import { DialerPage } from './pages/DialerPage';
 import { LoanFormsPage } from './pages/LoanFormsPage';
 import { OfferLettersPage } from './pages/OfferLettersPage';
@@ -62,7 +64,7 @@ export function App() {
             <Route path="/m/login" element={<MobileLoginPage />} />
             <Route path="/m" element={<MobileShell />}>
               <Route index element={<MobileHomePage />} />
-              <Route path="leads" element={<RequirePermission permission={PERMISSIONS.APP_MODULE_LEADS}><LeadsPage /></RequirePermission>} />
+              <Route path="team" element={<RequirePermission permission={PERMISSIONS.TEAM_VIEW}><MobileTeamPage /></RequirePermission>} />`r`n              <Route path="team/:id" element={<RequirePermission permission={PERMISSIONS.TEAM_VIEW}><MobileTeamMemberPage /></RequirePermission>} />`r`n              <Route path="leads" element={<RequirePermission permission={PERMISSIONS.APP_MODULE_LEADS}><LeadsPage /></RequirePermission>} />
               <Route path="leads/:id" element={<RequirePermission permission={PERMISSIONS.APP_MODULE_LEADS}><LeadDetailPage /></RequirePermission>} />
               <Route path="reminders" element={<RequirePermission permission={PERMISSIONS.APP_MODULE_LEADS}><RemindersPage /></RequirePermission>} />
               <Route path="dialer" element={<RequirePermission permission={PERMISSIONS.APP_MODULE_DIALER}><DialerPage /></RequirePermission>} />

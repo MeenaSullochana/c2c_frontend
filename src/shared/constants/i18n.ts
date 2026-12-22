@@ -81,6 +81,7 @@ export const I18N_KEYS = {
   NAV_LOAN_FORMS: 'nav.loan_forms',
   NAV_OFFER_LETTERS: 'nav.offer_letters',
   NAV_DIALER: 'nav.dialer',
+  NAV_MY_TEAM: 'nav.my_team',
   ALERT_EXPIRY_INVALID: 'alert.expiry_invalid',
   ALERT_BROADCAST_FORBIDDEN: 'alert.broadcast_forbidden',
   ALERT_NO_RECIPIENTS: 'alert.no_recipients',

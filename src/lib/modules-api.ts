@@ -1031,3 +1031,70 @@ export function fetchMyReviews() {
 export function submitReview(input: Record<string, unknown>) {
   return request<GoogleReview>(API_ROUTES.REVIEWS, { method: 'POST', body: JSON.stringify(input) });
 }
+
+// ------------------------------------------------------------ my team
+export type TeamMember = {
+  id: string;
+  employeeCode: string;
+  name: string;
+  orgRole: string;
+  employmentType: string;
+  designation: string;
+  branchId: string;
+  branchName: string;
+  phone: string;
+  email: string;
+  status: string;
+  today: 'CLOCKED_IN' | 'CLOCKED_OUT' | 'ON_LEAVE' | 'NOT_MARKED';
+  pendingLeaves: number;
+  assignedLeads?: number;
+  calls7d?: number;
+  connected7d?: number;
+};
+
+export type TeamList = {
+  summary: {
+    total: number;
+    byRole: Record<string, number>;
+    clockedIn: number;
+    onLeave: number;
+    notMarked: number;
+    pendingLeaves: number;
+  };
+  members: TeamMember[];
+  performance: boolean;
+};
+
+export type TeamMemberDetail = {
+  profile: {
+    id: string;
+    employeeCode: string;
+    name: string;
+    email: string;
+    phone: string;
+    orgRole: string;
+    employmentType: string;
+    designation: string;
+    branch: { id: string; name: string; code?: string } | null;
+    status: string;
+    joiningDate: string;
+    manager: { id: string; name: string; employeeCode: string; orgRole: string } | null;
+    supervisor: { id: string; name: string; employeeCode: string; orgRole: string } | null;
+  };
+  login: { status: string; lastLoginAt: string | null };
+  attendance: Array<{ date: string; clockInAt: string; clockOutAt: string | null }>;
+  leaves: Array<{ id: string; type: string; startDate: string; endDate: string; status: string; reason: string }>;
+  performance: {
+    leadsByStatus: Record<string, number>;
+    calls7d: Record<string, { count: number; totalSec: number }>;
+  } | null;
+};
+
+export function fetchTeam(params: Record<string, string> = {}) {
+  const query = new URLSearchParams(params).toString();
+  return request<TeamList>(`${API_ROUTES.APP_TEAM}${query ? `?${query}` : ''}`);
+}
+
+export function fetchTeamMember(id: string) {
+  return request<TeamMemberDetail>(`${API_ROUTES.APP_TEAM}/${id}`);
+}

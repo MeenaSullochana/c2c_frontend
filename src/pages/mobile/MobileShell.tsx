@@ -64,6 +64,7 @@ export function MobileShell() {
 
         <nav className="fixed bottom-0 left-1/2 z-20 flex w-full max-w-md -translate-x-1/2 border-t border-slate-200 bg-white">
           {tab('/m', 'Home', true)}
+          {user.permissions.includes(PERMISSIONS.APP_MODULE_TEAM) ? tab('/m/team', t(I18N_KEYS.NAV_MY_TEAM)) : null}
           {user.permissions.includes(PERMISSIONS.APP_MODULE_ALERTS) ? tab('/m/alerts', t(I18N_KEYS.NAV_ALERTS)) : null}
           {user.permissions.includes(PERMISSIONS.APP_MODULE_LEADS) ? tab('/m/leads', t(I18N_KEYS.NAV_LEADS)) : null}
           {user.permissions.includes(PERMISSIONS.APP_MODULE_DIALER) ? tab('/m/dialer', t(I18N_KEYS.NAV_DIALER)) : null}
