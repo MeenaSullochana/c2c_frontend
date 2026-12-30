@@ -1,3 +1,4 @@
+import { useQueryClient } from '@tanstack/react-query';
 import { NavLink, Navigate, Outlet, useLocation } from 'react-router-dom';
 import { I18N_KEYS, PERMISSIONS } from '../../shared';
 import { useAuth } from '../../lib/auth';
@@ -10,6 +11,7 @@ import { t } from '../../lib/i18n';
 export function MobileShell() {
   const { user, loading, signOut } = useAuth();
   const location = useLocation();
+  const queryClient = useQueryClient();
 
   if (loading) {
     return (
@@ -49,7 +51,7 @@ export function MobileShell() {
           <button
             type="button"
             className="rounded-lg border border-white/20 px-3 py-1.5 text-xs"
-            onClick={() => void signOut()}
+            onClick={() => void signOut().then(() => queryClient.clear())}
           >
             {t(I18N_KEYS.AUTH_LOGOUT)}
           </button>

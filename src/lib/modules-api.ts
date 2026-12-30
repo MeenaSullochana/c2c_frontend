@@ -1050,20 +1050,56 @@ export type TeamMember = {
   assignedLeads?: number;
   calls7d?: number;
   connected7d?: number;
+  kind?: 'employee';
+  areaName?: string;
+  underCount?: number;
+  canDrill?: boolean;
+  /** This person plus everyone under them. */
+  team?: TeamFigures;
+};
+
+export type TeamFigures = { assignedLeads: number; calls7d: number; connected7d: number };
+
+export type TeamSummary = Partial<TeamFigures> & {
+  total: number;
+  byRole: Record<string, number>;
+  clockedIn: number;
+  onLeave: number;
+  notMarked: number;
+  pendingLeaves: number;
 };
 
 export type TeamList = {
-  summary: {
-    total: number;
-    byRole: Record<string, number>;
-    clockedIn: number;
-    onLeave: number;
-    notMarked: number;
-    pendingLeaves: number;
-  };
+  summary: TeamSummary;
   members: TeamMember[];
   performance: boolean;
 };
+
+export type TeamBranch = {
+  kind: 'branch';
+  id: string;
+  name: string;
+  code: string;
+  cityName: string;
+  stateName: string;
+  manager: { id: string; name: string; employeeCode: string } | null;
+  underCount: number;
+  canDrill: boolean;
+  summary: TeamSummary;
+};
+
+export type TeamNode = TeamMember | TeamBranch;
+
+export type TeamCrumb = { kind: 'root' | 'employee' | 'branch'; id: string | null; name: string; orgRole?: string };
+
+export type TeamLevel = TeamList & {
+  parent: TeamCrumb;
+  breadcrumb: TeamCrumb[];
+  nodes: TeamNode[];
+  branches: TeamBranch[];
+};
+
+type TeamBoss = { id: string; name: string; employeeCode: string; orgRole: string; canOpen?: boolean };
 
 export type TeamMemberDetail = {
   profile: {
@@ -1078,8 +1114,8 @@ export type TeamMemberDetail = {
     branch: { id: string; name: string; code?: string } | null;
     status: string;
     joiningDate: string;
-    manager: { id: string; name: string; employeeCode: string; orgRole: string } | null;
-    supervisor: { id: string; name: string; employeeCode: string; orgRole: string } | null;
+    manager: TeamBoss | null;
+    supervisor: TeamBoss | null;
   };
   login: { status: string; lastLoginAt: string | null };
   attendance: Array<{ date: string; clockInAt: string; clockOutAt: string | null }>;
@@ -1088,11 +1124,21 @@ export type TeamMemberDetail = {
     leadsByStatus: Record<string, number>;
     calls7d: Record<string, { count: number; totalSec: number }>;
   } | null;
+  underCount?: number;
+  canDrill?: boolean;
+  team?: TeamLevel;
 };
 
 export function fetchTeam(params: Record<string, string> = {}) {
   const query = new URLSearchParams(params).toString();
   return request<TeamList>(`${API_ROUTES.APP_TEAM}${query ? `?${query}` : ''}`);
+}
+
+/** One drill-down level: under a person, inside a branch, or (no target) under me. */
+export function fetchTeamLevel(target: { underId?: string; branchId?: string } = {}) {
+  if (target.branchId) return request<TeamLevel>(`${API_ROUTES.APP_TEAM_BRANCH}/${target.branchId}`);
+  if (target.underId) return request<TeamLevel>(`${API_ROUTES.APP_TEAM_UNDER}/${target.underId}`);
+  return request<TeamLevel>(API_ROUTES.APP_TEAM_HIERARCHY);
 }
 
 export function fetchTeamMember(id: string) {

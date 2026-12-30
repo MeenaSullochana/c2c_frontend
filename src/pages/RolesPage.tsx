@@ -4,6 +4,7 @@ import {
   ORG_ROLE_SCOPE,
   ORG_ROLES,
   PERMISSIONS,
+  allowedRoleEmploymentTypes,
   defaultPermissionsFor,
   type OrgRole,
 } from '../shared';
@@ -38,9 +39,9 @@ const selectableRoles = [...ORG_ROLES];
 const PAGE_SIZES = [6, 12, 24, 48] as const;
 
 const EMPLOYMENT_LABELS: Record<RoleRecord['employmentType'], string> = {
-  ANY: 'Internal + Contract',
-  INTERNAL: 'Internal only',
-  CONTRACT: 'Contract only',
+  ANY: 'All employees',
+  INTERNAL: 'Internal (MZ)',
+  CONTRACT: 'Contract (MC)',
 };
 
 function exportRolesCsv(rows: RoleRecord[], filename: string) {
@@ -191,6 +192,14 @@ export function RolesPage() {
         </p>
       </section>
 
+      <AcquisitionVariantsPanel
+        roles={roles.data ?? []}
+        canUpdate={canUpdate}
+        canCreate={canCreate}
+        onEdit={setEditing}
+        onCreate={() => setEditing('new')}
+      />
+
       <section className={`${cardClass} overflow-hidden p-0`}>
         <div className="overflow-x-auto">
           {roles.isLoading ? <p className="px-6 py-8 text-sm text-slate-400">Loading…</p> : null}
@@ -289,6 +298,104 @@ export function RolesPage() {
   );
 }
 
+function AcquisitionVariantsPanel({
+  roles,
+  canUpdate,
+  canCreate,
+  onEdit,
+  onCreate,
+}: {
+  roles: RoleRecord[];
+  canUpdate: boolean;
+  canCreate: boolean;
+  onEdit: (role: RoleRecord) => void;
+  onCreate: () => void;
+}) {
+  const acquisition = roles.filter((role) => role.orgRole === 'ACQUISITION_MANAGER');
+  const internal = acquisition.filter((role) => role.employmentType !== 'CONTRACT');
+  const contract = acquisition.filter((role) => role.employmentType === 'CONTRACT');
+  const diff = (() => {
+    if (!internal[0] || !contract[0]) return null;
+    const a = new Set(internal[0].permissions);
+    const b = new Set(contract[0].permissions);
+    return {
+      internalOnly: [...a].filter((key) => !b.has(key)).sort(),
+      contractOnly: [...b].filter((key) => !a.has(key)).sort(),
+    };
+  })();
+
+  if (acquisition.length === 0) return null;
+
+  const column = (title: string, code: string, rows: RoleRecord[]) => (
+    <div className="rounded-2xl border border-slate-100 bg-slate-50/70 p-4">
+      <div className="flex items-baseline justify-between">
+        <h3 className="font-semibold text-slate-800">{title}</h3>
+        <span className="rounded-lg bg-[#0087C3]/10 px-2 py-0.5 text-xs font-semibold text-[#0087C3]">{code}</span>
+      </div>
+      {rows.length === 0 ? (
+        <p className="mt-3 text-sm text-slate-400">No role yet.</p>
+      ) : (
+        <ul className="mt-3 space-y-2">
+          {rows.map((role) => (
+            <li key={role.id} className="flex items-center justify-between gap-3 rounded-xl bg-white px-3 py-2">
+              <div>
+                <div className="text-sm font-semibold text-slate-800">{role.name}</div>
+                <div className="text-xs text-slate-400">
+                  {role.employeeCount} {role.employeeCount === 1 ? 'person' : 'people'} · {role.permissions.length}{' '}
+                  permissions
+                </div>
+              </div>
+              <button type="button" className="text-sm font-semibold text-[#0087C3]" onClick={() => onEdit(role)}>
+                {canUpdate ? 'Edit permissions' : 'View'}
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+
+  return (
+    <section className={cardClass}>
+      <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <p className={pageEyebrowClass}>Acquisition Manager</p>
+          <h2 className="font-display mt-1 text-2xl text-[#0c1624]">Internal vs Contract</h2>
+          <p className="mt-1 text-sm text-slate-500">
+            Each type has its own role, so permissions are assigned separately. Employees get the role that matches
+            their employment type (MZ = Internal, MC = Contract).
+          </p>
+        </div>
+        {canCreate ? (
+          <button type="button" className={ghostButtonClass} onClick={onCreate}>
+            New role
+          </button>
+        ) : null}
+      </div>
+      <div className="mt-4 grid gap-3 md:grid-cols-2">
+        {column('Internal', 'MZ', internal)}
+        {column('Contract', 'MC', contract)}
+      </div>
+      {diff ? (
+        <div className="mt-4 grid gap-3 text-xs md:grid-cols-2">
+          <div>
+            <p className="font-semibold uppercase tracking-[0.16em] text-slate-400">
+              Only Internal has ({diff.internalOnly.length})
+            </p>
+            <p className="mt-1 break-words text-slate-600">{diff.internalOnly.join(', ') || '—'}</p>
+          </div>
+          <div>
+            <p className="font-semibold uppercase tracking-[0.16em] text-slate-400">
+              Only Contract has ({diff.contractOnly.length})
+            </p>
+            <p className="mt-1 break-words text-slate-600">{diff.contractOnly.join(', ') || '—'}</p>
+          </div>
+        </div>
+      ) : null}
+    </section>
+  );
+}
+
 function RoleEditor({
   role,
   canSave,
@@ -310,7 +417,9 @@ function RoleEditor({
   const original = useMemo(() => new Set(role?.permissions ?? []), [role]);
   const [name, setName] = useState(role?.name ?? '');
   const [orgRole, setOrgRole] = useState<string>(role?.orgRole ?? 'BRANCH_MANAGER');
-  const [employmentType, setEmploymentType] = useState<RoleRecord['employmentType']>(role?.employmentType ?? 'ANY');
+  const [employmentType, setEmploymentType] = useState<RoleRecord['employmentType']>(
+    role?.employmentType ?? allowedRoleEmploymentTypes(role?.orgRole ?? 'BRANCH_MANAGER')[0],
+  );
   const [description, setDescription] = useState(role?.description ?? '');
   const [branchIds, setBranchIds] = useState<Set<string>>(new Set(role?.branchIds ?? []));
   const [permissions, setPermissions] = useState<Set<string>>(new Set(role?.permissions ?? []));
@@ -396,7 +505,12 @@ function RoleEditor({
             className={fieldClass}
             value={orgRole}
             disabled={!canSave || inUse}
-            onChange={(event) => setOrgRole(event.target.value)}
+            onChange={(event) => {
+              const next = event.target.value;
+              setOrgRole(next);
+              const allowed = allowedRoleEmploymentTypes(next);
+              if (!allowed.includes(employmentType)) setEmploymentType(allowed[0]);
+            }}
           >
             {selectableRoles.map((item) => (
               <option key={item} value={item}>
@@ -410,7 +524,7 @@ function RoleEditor({
             disabled={!canSave}
             onChange={(event) => setEmploymentType(event.target.value as RoleRecord['employmentType'])}
           >
-            {(Object.keys(EMPLOYMENT_LABELS) as Array<RoleRecord['employmentType']>).map((item) => (
+            {allowedRoleEmploymentTypes(orgRole).map((item) => (
               <option key={item} value={item}>
                 {EMPLOYMENT_LABELS[item]}
               </option>

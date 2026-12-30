@@ -24,7 +24,8 @@ export function MobileHomePage() {
   if (boot.isLoading) return <p className="text-sm text-slate-400">{t(I18N_KEYS.COMMON_LOADING)}</p>;
   if (!data) return <p className="text-sm text-[#C62127]">Could not load your app profile.</p>;
 
-  const enabled = MODULES.filter((module) => data.modules.includes(module.key));
+  // The server sends module keys without the "app.module." prefix.
+  const enabled = MODULES.filter((module) => data.modules.includes(module.key.replace('app.module.', '')));
 
   return (
     <div className="space-y-5">

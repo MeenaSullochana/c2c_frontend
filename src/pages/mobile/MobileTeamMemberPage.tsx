@@ -1,8 +1,11 @@
 import { useQuery } from '@tanstack/react-query';
+import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { ORG_ROLE_LABELS } from '../../shared';
+import { I18N_KEYS, ORG_ROLE_LABELS } from '../../shared';
 import { cardClass } from '../../components/ui';
+import { t } from '../../lib/i18n';
 import { fetchTeamMember } from '../../lib/modules-api';
+import { TeamBreadcrumb, TeamLevelView, teamHref, type TeamTab } from './MobileTeamPage';
 
 const fmtDate = (value: string) => new Date(value).toLocaleDateString();
 const fmtTime = (value: string | null) =>
@@ -12,16 +15,25 @@ export function MobileTeamMemberPage() {
   const { id = '' } = useParams();
   const detail = useQuery({ queryKey: ['app-team', 'member', id], queryFn: () => fetchTeamMember(id), enabled: Boolean(id) });
   const data = detail.data;
+  const [tab, setTab] = useState<TeamTab>('level');
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [id]);
 
-  if (detail.isLoading) return <p className="text-sm text-slate-400">Loading…</p>;
-  if (!data) return <p className="text-sm text-[#C62127]">This employee is not available to you.</p>;
+  if (detail.isLoading) return <p className="text-sm text-slate-400">{t(I18N_KEYS.COMMON_LOADING)}</p>;
+  if (!data) return <p className="text-sm text-[#C62127]">{t(I18N_KEYS.TEAM_UNAVAILABLE)}</p>;
   const { profile } = data;
+  const boss = profile.supervisor ?? profile.manager;
 
   return (
     <div className="space-y-4">
-      <Link to="/m/team" className="text-sm font-semibold text-[#0087C3]">
-        ← My team
-      </Link>
+      {data.team && data.team.breadcrumb.length > 1 ? (
+        <TeamBreadcrumb crumbs={data.team.breadcrumb} />
+      ) : (
+        <Link to="/m/team" className="text-sm font-semibold text-[#0087C3]">
+          ← {t(I18N_KEYS.NAV_MY_TEAM)}
+        </Link>
+      )}
       <section className={cardClass}>
         <p className="text-lg font-semibold text-slate-800">{profile.name}</p>
         <p className="text-sm text-slate-500">
@@ -31,7 +43,15 @@ export function MobileTeamMemberPage() {
         <dl className="mt-3 grid grid-cols-2 gap-3 text-xs text-slate-500">
           <div>
             <dt className="uppercase tracking-wide">Branch</dt>
-            <dd className="mt-0.5 font-semibold text-slate-800">{profile.branch?.name ?? '—'}</dd>
+            <dd className="mt-0.5 font-semibold text-slate-800">
+              {profile.branch ? (
+                <Link to={teamHref({ kind: 'branch', id: profile.branch.id })} className="text-[#0087C3]">
+                  {profile.branch.name}
+                </Link>
+              ) : (
+                '—'
+              )}
+            </dd>
           </div>
           <div>
             <dt className="uppercase tracking-wide">Joined</dt>
@@ -46,7 +66,13 @@ export function MobileTeamMemberPage() {
           <div>
             <dt className="uppercase tracking-wide">Reports to</dt>
             <dd className="mt-0.5 font-semibold text-slate-800">
-              {(profile.supervisor ?? profile.manager)?.name ?? '—'}
+              {boss?.canOpen ? (
+                <Link to={teamHref({ kind: 'employee', id: boss.id })} className="text-[#0087C3]">
+                  {boss.name}
+                </Link>
+              ) : (
+                (boss?.name ?? '—')
+              )}
             </dd>
           </div>
           <div className="col-span-2">
@@ -65,6 +91,15 @@ export function MobileTeamMemberPage() {
           </div>
         </dl>
       </section>
+
+      {data.team && data.canDrill ? (
+        <section className="space-y-3">
+          <h2 className="font-display text-[#0c1624]">
+            {t(I18N_KEYS.TEAM_MEMBERS_OF)} {profile.name}
+          </h2>
+          <TeamLevelView level={data.team} tab={tab} onTab={setTab} />
+        </section>
+      ) : null}
 
       {data.performance ? (
         <section className={cardClass}>
